@@ -754,23 +754,33 @@
       if (!raw || typeof raw !== 'object') return null;
       const answerText = raw.answer || raw.standardAnswer || raw.content || '';
       const titleText = raw.title || raw.name || `考点 ${idx + 1}`;
+      const subj = raw.discipline || (['政治', '历史', '地理'].includes(raw.subject) ? raw.subject : '政治');
+      const mod = raw.subject && !['政治', '历史', '地理'].includes(raw.subject)
+        ? raw.subject
+        : (raw.module || '未分类');
+      const lessonText = raw.lesson || (raw.subject && !['政治', '历史', '地理'].includes(raw.subject) ? (raw.module || '') : (raw.chapter || ''));
+
       return {
         id: String(raw.id ?? `kp-${idx + 1}`),
-        subject: raw.discipline || raw.subject_group || (['政治', '历史', '地理'].includes(raw.subject) ? raw.subject : '政治'),
-        module: raw.module || raw.subject || '未分类',
-        lesson: raw.lesson || raw.chapter || '',
+        subject: subj,
+        module: mod,
+        lesson: lessonText,
         title: titleText,
         keywords: Array.isArray(raw.keywords) ? raw.keywords : [],
-        answer: answerText
+        answer: answerText,
+        _rawStarred: Boolean(raw.starred),
+        _rawStars: Number(raw.stars || 0)
       };
     }
 
     function extractKnowledgeList(payload) {
-      const list = Array.isArray(payload?.items)
-        ? payload.items
-        : (Array.isArray(payload?.data)
-          ? payload.data
-          : (Array.isArray(payload) ? payload : []));
+      const list = Array.isArray(payload?.kb)
+        ? payload.kb
+        : (Array.isArray(payload?.items)
+          ? payload.items
+          : (Array.isArray(payload?.data)
+            ? payload.data
+            : (Array.isArray(payload) ? payload : [])));
       return list.map((item, idx) => normalizeKnowledgeItem(item, idx)).filter(Boolean);
     }
 
@@ -930,6 +940,27 @@
       return result;
     }
 
+    function mergeKbStarsIntoFavorites(items) {
+      let changed = false;
+      items.forEach((item) => {
+        if (item._rawStarred || item._rawStars > 0) {
+          const cur = state.favorites[item.id] || { starred: false, stars: 0 };
+          const nextStars = Math.max(Number(cur.stars || 0), Number(item._rawStars || 1));
+          if (!cur.starred || nextStars !== cur.stars) {
+            state.favorites[item.id] = {
+              starred: true,
+              stars: nextStars,
+              updatedAt: nowStamp()
+            };
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        saveJSON(STORAGE_KEYS.FAVORITES, state.favorites);
+      }
+    }
+
     function hasGitHubConfig() {
       return Boolean(state.settings.owner && state.settings.repo && state.settings.token);
     }
@@ -951,11 +982,18 @@
         throw new Error(`读取 ${path} 失败 (${res.status}): ${errText}`);
       }
       const json = await res.json();
-      const decoded = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ''))));
+      let rawText = '';
+      if (json.content) {
+        rawText = decodeURIComponent(escape(atob(json.content.replace(/
+/g, ''))));
+      } else if (json.download_url) {
+        const rawRes = await fetch(`${json.download_url}?t=${Date.now()}`);
+        rawText = await rawRes.text();
+      }
       return {
         exists: true,
         sha: json.sha,
-        data: JSON.parse(decoded)
+        data: JSON.parse(rawText)
       };
     }
 
@@ -1061,6 +1099,22 @@
       }, 2000);
     }
 
+    function toKbPayloadItem(item) {
+      const fav = state.favorites[item.id] || { starred: false, stars: 0 };
+      return {
+        id: Number(item.id) || item.id,
+        subject: item.module,
+        module: item.lesson || item.module,
+        title: item.title,
+        keywords: item.keywords || [],
+        standardAnswer: item.answer,
+        discipline: item.subject,
+        starred: Boolean(fav.starred),
+        stars: Number(fav.stars || 0),
+        category: ''
+      };
+    }
+
     async function pushKnowledgeToCloud(targetItem = null) {
       if (!hasGitHubConfig()) {
         showToast('已保存到本地；配置 GitHub Token 后可推送至 knowledge.json');
@@ -1080,10 +1134,11 @@
           }
         }
 
+        const prevVersion = Number(remoteFile.data?.version || 9);
         const payload = {
-          version: `v3.5-ultra-${nowStamp()}`,
-          updatedAt: nowStamp(),
-          items: state.knowledge
+          version: prevVersion + 1,
+          updatedAt: nowStamp().slice(0, 10),
+          kb: state.knowledge.map(toKbPayloadItem)
         };
         await ghPutFile(
           'knowledge.json',
@@ -1108,6 +1163,7 @@
           const parsed = extractKnowledgeList(kpRemote.data);
           if (parsed.length > 0) {
             state.knowledge = parsed;
+            mergeKbStarsIntoFavorites(parsed);
             saveJSON(STORAGE_KEYS.KNOWLEDGE, state.knowledge);
             updateBadges();
             renderList();
@@ -1139,6 +1195,7 @@
           saveJSON(STORAGE_KEYS.HISTORY, state.history);
         }
         updateBadges();
+        renderList();
         renderCard();
         renderFavoritesList();
         renderHistoryList();
@@ -1676,7 +1733,7 @@ ${currentDictationItem.answer}`;
         state.knowledge = state.knowledge.map((x) => (x.id === state.editingId ? savedItem : x));
       } else {
         savedItem = {
-          id: `kp-${Date.now()}`,
+          id: String(Date.now()),
           subject,
           module,
           lesson,
