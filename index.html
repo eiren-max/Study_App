@@ -42,10 +42,7 @@
       --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -57,13 +54,8 @@
       min-height: 100vh;
     }
 
-    .app {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 12px 12px 48px;
-    }
+    .app { max-width: 820px; margin: 0 auto; padding: 12px 12px 48px; }
 
-    /* 顶部紧凑栏 */
     .topbar {
       display: flex;
       align-items: center;
@@ -72,11 +64,7 @@
       margin-bottom: 10px;
     }
 
-    .top-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .top-group { display: flex; align-items: center; gap: 8px; }
 
     .icon-btn {
       position: relative;
@@ -98,27 +86,10 @@
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
-
-    .icon-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .icon-btn.recite-btn {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-      padding: 0 12px;
-    }
-
-    .icon-btn.recite-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .icon-btn.recite-btn { background: var(--surface-2); border-color: var(--border-strong); padding: 0 12px; }
+    .icon-btn.recite-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 
     .badge {
       position: absolute;
@@ -138,12 +109,8 @@
       line-height: 1;
     }
 
-    .badge.muted-badge {
-      background: var(--accent);
-      color: #ffffff;
-    }
+    .badge.muted-badge { background: var(--accent); color: #ffffff; }
 
-    /* 标题行压缩留白，把空间让给主卡片 */
     .brand-bar {
       display: flex;
       align-items: baseline;
@@ -171,14 +138,8 @@
       color: var(--accent);
     }
 
-    .count-text {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    .count-text { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 
-    /* 紧凑功能条 */
     .mode-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -233,17 +194,9 @@
       gap: 4px;
     }
 
-    .subject-chip.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--text);
-    }
+    .subject-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
 
-    .search-box {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .search-box { display: flex; gap: 6px; margin-bottom: 10px; }
 
     .input, .select, .textarea {
       width: 100%;
@@ -257,16 +210,9 @@
       font-family: inherit;
     }
 
-    .input:focus, .select:focus, .textarea:focus {
-      border-color: var(--accent);
-    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea { min-height: 110px; resize: vertical; }
 
-    .textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    /* 放大知识卡片与正文占比 */
     .study-card {
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -284,12 +230,7 @@
       margin-bottom: 10px;
     }
 
-    .card-tags {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
+    .card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
     .pill {
       font-size: 12px;
@@ -307,12 +248,7 @@
     body.light .pill.history { color: #b45309; }
     body.light .pill.geography { color: #0369a1; }
 
-    .card-meta-index {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 700;
-      white-space: nowrap;
-    }
+    .card-meta-index { font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
 
     .close-card-btn {
       width: 30px;
@@ -328,19 +264,8 @@
       justify-content: center;
     }
 
-    .lesson-line {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .card-title {
-      font-size: 21px;
-      font-weight: 800;
-      line-height: 1.35;
-      margin: 0 0 12px;
-      letter-spacing: -0.2px;
-    }
+    .lesson-line { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .card-title { font-size: 21px; font-weight: 800; line-height: 1.35; margin: 0 0 12px; letter-spacing: -0.2px; }
 
     .answer-box {
       background: var(--surface-2);
@@ -355,45 +280,13 @@
       white-space: pre-wrap;
     }
 
-    .answer-box.masked {
-      cursor: pointer;
-      text-align: center;
-      color: var(--muted);
-      font-size: 15px;
-      padding: 24px 14px;
-    }
+    .answer-box.masked { cursor: pointer; text-align: center; color: var(--muted); font-size: 15px; padding: 24px 14px; }
 
-    .keywords-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
+    .keywords-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+    .kw-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-right: 2px; }
+    .kw-tag { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
 
-    .kw-label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-right: 2px;
-    }
-
-    .kw-tag {
-      font-size: 13px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* 底部操作栏：统一“图标在上、文字在下”垂直居中对齐 */
-    .card-actions {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      padding-top: 4px;
-    }
+    .card-actions { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-top: 4px; }
 
     .action-tile {
       border: 1px solid var(--border);
@@ -411,34 +304,12 @@
       transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .action-tile:active {
-      transform: scale(0.96);
-    }
+    .action-tile:active { transform: scale(0.96); }
+    .action-tile.starred { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
+    body.light .action-tile.starred { color: #b45309; }
+    .action-tile .tile-icon { font-size: 17px; line-height: 1.1; }
+    .action-tile .tile-label { font-size: 11px; font-weight: 700; line-height: 1.15; text-align: center; white-space: nowrap; }
 
-    .action-tile.starred {
-      border-color: rgba(245, 158, 11, 0.55);
-      background: rgba(245, 158, 11, 0.12);
-      color: #fbbf24;
-    }
-
-    body.light .action-tile.starred {
-      color: #b45309;
-    }
-
-    .action-tile .tile-icon {
-      font-size: 17px;
-      line-height: 1.1;
-    }
-
-    .action-tile .tile-label {
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.15;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    /* 星级选择条 */
     .star-bar {
       display: flex;
       align-items: center;
@@ -452,11 +323,7 @@
       font-size: 12px;
     }
 
-    .star-btns {
-      display: flex;
-      gap: 4px;
-    }
-
+    .star-btns { display: flex; gap: 4px; }
     .star-level-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -468,17 +335,9 @@
       cursor: pointer;
     }
 
-    .star-level-btn.active {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: var(--warning);
-      color: #fbbf24;
-    }
+    .star-level-btn.active { background: rgba(245, 158, 11, 0.18); border-color: var(--warning); color: #fbbf24; }
+    body.light .star-level-btn.active { color: #92400e; }
 
-    body.light .star-level-btn.active {
-      color: #92400e;
-    }
-
-    /* 列表与面板 */
     .list-item {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -489,26 +348,9 @@
       transition: border-color 0.15s ease;
     }
 
-    .list-item:hover {
-      border-color: var(--accent);
-    }
-
-    .list-item-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .list-item-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
+    .list-item:hover { border-color: var(--accent); }
+    .list-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+    .list-item-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
     .list-item-snippet {
       font-size: 13px;
       color: var(--muted);
@@ -527,59 +369,18 @@
       box-shadow: var(--shadow);
     }
 
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .panel-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .panel-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
 
     @media (max-width: 560px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-      .card-title {
-        font-size: 19px;
-      }
-      .answer-box {
-        font-size: 16px;
-      }
+      .form-grid { grid-template-columns: 1fr; }
+      .card-title { font-size: 19px; }
+      .answer-box { font-size: 16px; }
     }
 
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .btn-primary {
-      width: 100%;
-      height: 42px;
-      border: none;
-      border-radius: 12px;
-      background: var(--success);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .btn-primary { width: 100%; height: 42px; border: none; border-radius: 12px; background: var(--success); color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; }
     .btn-secondary {
       height: 36px;
       padding: 0 12px;
@@ -596,12 +397,8 @@
       gap: 5px;
     }
 
-    .btn-danger {
-      border-color: rgba(239, 68, 68, 0.4);
-      color: #f87171;
-    }
+    .btn-danger { border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
 
-    /* 顶部浮动提示条（10秒自动消失，点击右端可关） */
     .toast-banner {
       position: fixed;
       top: 12px;
@@ -622,18 +419,8 @@
       font-weight: 600;
     }
 
-    .toast-close {
-      border: none;
-      background: var(--surface-3);
-      color: var(--muted);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .toast-close { border: none; background: var(--surface-3); color: var(--muted); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
 
-    /* 模态框 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -645,50 +432,14 @@
       z-index: 1000;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: min(94vw, 440px); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+    .modal-title { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+    .modal-desc { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
-    .modal-card {
-      width: min(94vw, 440px);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .modal-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 0 0 8px;
-    }
-
-    .modal-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0 0 14px;
-      line-height: 1.6;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .pdf-group {
-      margin-bottom: 12px;
-    }
-
-    .pdf-group-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
+    .pdf-group { margin-bottom: 12px; }
+    .pdf-group-title { font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
     .pdf-link-item {
       display: flex;
       align-items: center;
@@ -702,21 +453,9 @@
       font-size: 13px;
     }
 
-    .pdf-link-item a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .pdf-link-item a { color: var(--accent); text-decoration: none; font-weight: 700; white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -791,7 +530,6 @@
       <h2 id="cardTitleText" class="card-title"></h2>
 
       <div id="cardAnswerBox" class="answer-box"></div>
-
       <div id="cardKeywordsWrap" class="keywords-wrap"></div>
 
       <div class="card-actions">
@@ -966,6 +704,7 @@
 
       <div class="modal-actions" style="justify-content:flex-start; flex-wrap:wrap;">
         <button id="saveSettingsBtn" class="btn-secondary">💾 保存配置</button>
+        <button id="pullKnowledgeNowBtn" class="btn-secondary">📥 从云端拉取题库</button>
         <button id="syncKnowledgeNowBtn" class="btn-secondary">📤 推送题库 knowledge.json</button>
         <button id="pullAllCloudBtn" class="btn-secondary">📥 拉取合并收藏与历史</button>
       </div>
@@ -1011,35 +750,29 @@
       '地理': ['必修第一册', '必修第二册', '选择性必修']
     };
 
-    const SEED_KNOWLEDGE = [
-      {
-        id: 'pol-101',
-        subject: '政治',
-        module: '必修一·中特',
-        lesson: '第一课 社会主义从空想到科学、从理论到实践的发展',
-        title: '原始社会：生产力与生产关系',
-        keywords: ['原始社会', '生产力', '石器', '共同劳动'],
-        answer: '水平低下，生产工具是石器（劳动技能低下、生产工具简陋、劳动对象范围有限）。人们在生产中结成平等互助的关系，共同劳动，平均分配劳动产品。'
-      },
-      {
-        id: 'his-101',
-        subject: '历史',
-        module: '中外历史纲要上',
-        lesson: '第1课 中华文明的起源与早期国家',
-        title: '商鞅变法的核心措施与历史作用',
-        keywords: ['重农抑商', '奖励军功', '废井田', '推行县制'],
-        answer: '废除井田制，确立土地私有；重农抑商，奖励耕织；奖励军功，剥夺旧贵族特权；在民间实行什伍连坐，推行县制。推动秦国实现富国强兵，为统一奠定基础。'
-      },
-      {
-        id: 'geo-101',
-        subject: '地理',
-        module: '必修第一册',
-        lesson: '第一章 行星地球',
-        title: '大气受热过程与保温作用',
-        keywords: ['太阳辐射', '地面辐射', '大气逆辐射', '保温作用'],
-        answer: '太阳辐射穿过大气层到达地面，地面吸收热量后以地面辐射的形式向外释放能量；大气强烈吸收地面长波辐射并产生大气逆辐射，补偿地面热量，起保温作用。'
-      }
-    ];
+    function normalizeKnowledgeItem(raw, idx = 0) {
+      if (!raw || typeof raw !== 'object') return null;
+      const answerText = raw.answer || raw.standardAnswer || raw.content || '';
+      const titleText = raw.title || raw.name || `考点 ${idx + 1}`;
+      return {
+        id: String(raw.id ?? `kp-${idx + 1}`),
+        subject: raw.discipline || raw.subject_group || (['政治', '历史', '地理'].includes(raw.subject) ? raw.subject : '政治'),
+        module: raw.module || raw.subject || '未分类',
+        lesson: raw.lesson || raw.chapter || '',
+        title: titleText,
+        keywords: Array.isArray(raw.keywords) ? raw.keywords : [],
+        answer: answerText
+      };
+    }
+
+    function extractKnowledgeList(payload) {
+      const list = Array.isArray(payload?.items)
+        ? payload.items
+        : (Array.isArray(payload?.data)
+          ? payload.data
+          : (Array.isArray(payload) ? payload : []));
+      return list.map((item, idx) => normalizeKnowledgeItem(item, idx)).filter(Boolean);
+    }
 
     let state = {
       knowledge: [],
@@ -1335,9 +1068,7 @@
       }
       try {
         const remoteFile = await ghGetFile('knowledge.json');
-        const remoteItems = Array.isArray(remoteFile.data?.items)
-          ? remoteFile.data.items
-          : (Array.isArray(remoteFile.data) ? remoteFile.data : []);
+        const remoteItems = extractKnowledgeList(remoteFile.data);
 
         if (targetItem && !state.editingId) {
           const exists = remoteItems.some(
@@ -1366,9 +1097,37 @@
       }
     }
 
+    async function pullKnowledgeFromCloud(notify = false) {
+      if (!hasGitHubConfig()) {
+        if (notify) showToast('请先填写 GitHub 仓库与 Token', 4000);
+        return false;
+      }
+      try {
+        const kpRemote = await ghGetFile('knowledge.json');
+        if (kpRemote.exists) {
+          const parsed = extractKnowledgeList(kpRemote.data);
+          if (parsed.length > 0) {
+            state.knowledge = parsed;
+            saveJSON(STORAGE_KEYS.KNOWLEDGE, state.knowledge);
+            updateBadges();
+            renderList();
+            renderCard();
+            if (notify) showToast(`已从云端拉取 ${parsed.length} 条题库`, 4000);
+            return true;
+          }
+        }
+        if (notify) showToast('仓库 knowledge.json 暂无可用题目', 4000);
+        return false;
+      } catch (err) {
+        if (notify) showToast(`拉取题库失败：${err.message}`, 5000);
+        return false;
+      }
+    }
+
     async function pullAndMergeOnStartup() {
       if (!hasGitHubConfig()) return;
       try {
+        await pullKnowledgeFromCloud(false);
         const favRemote = await ghGetFile('favorites.json');
         if (favRemote.exists) {
           state.favorites = mergeFavoritesMaps(state.favorites, favRemote.data?.items || favRemote.data || {});
@@ -1429,7 +1188,7 @@
       container.classList.remove('hidden');
 
       if (!state.currentList.length) {
-        container.innerHTML = `<div class="panel"><p class="muted" style="margin:0;">没有匹配的知识点，试试切换学科或点击上方 ➕ 新增考点。</p></div>`;
+        container.innerHTML = `<div class="panel"><p class="muted" style="margin:0;">暂无题库数据或没有匹配项；若已配置 GitHub Token，请点右上角 ⚙️ 点“从云端拉取题库”。</p></div>`;
         return;
       }
 
@@ -1796,7 +1555,8 @@
       const hitCount = kws.filter((k) => userText.includes(k)).length;
       const box = document.getElementById('dictationStandardBox');
       box.classList.remove('hidden');
-      box.textContent = `【标准答案】\n${currentDictationItem.answer}`;
+      box.textContent = `【标准答案】
+${currentDictationItem.answer}`;
 
       const summary = kws.length
         ? `命中关键词 ${hitCount} / ${kws.length} 个`
@@ -2108,10 +1868,11 @@
         showToast('云端配置已保存至本地', 4000);
       });
 
+      document.getElementById('pullKnowledgeNowBtn').addEventListener('click', () => pullKnowledgeFromCloud(true));
       document.getElementById('syncKnowledgeNowBtn').addEventListener('click', () => pushKnowledgeToCloud(null));
       document.getElementById('pullAllCloudBtn').addEventListener('click', async () => {
         await pullAndMergeOnStartup();
-        showToast('已完成云端收藏与历史拉取合并', 4000);
+        showToast('已完成云端题库、收藏与历史拉取合并', 4000);
       });
     }
 
@@ -2119,9 +1880,9 @@
       if (localStorage.getItem(STORAGE_KEYS.THEME) === 'light') {
         document.body.classList.add('light');
       }
-      state.knowledge = loadJSON(STORAGE_KEYS.KNOWLEDGE, SEED_KNOWLEDGE);
-      if (!Array.isArray(state.knowledge) || !state.knowledge.length) {
-        state.knowledge = [...SEED_KNOWLEDGE];
+      state.knowledge = loadJSON(STORAGE_KEYS.KNOWLEDGE, []);
+      if (!Array.isArray(state.knowledge)) {
+        state.knowledge = [];
       }
       state.favorites = loadJSON(STORAGE_KEYS.FAVORITES, {});
       state.history = loadJSON(STORAGE_KEYS.HISTORY, []);
