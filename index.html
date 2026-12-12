@@ -365,9 +365,14 @@
                         代码：—
                     </div>
                 </div>
-                <button onclick="triggerManualCloudSync()" class="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-semibold">
-                    立即校验并同步至 GitHub
-                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="triggerManualCloudSync()" class="py-2 px-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-semibold">
+                        ☁️ 同步至 GitHub
+                    </button>
+                    <button onclick="toggleCloudPopover(false); exportData();" class="py-2 px-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold">
+                        ⚡ 复制同步码
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -12890,20 +12895,11 @@ let fullAnsweringTipsBase = [
 
         function applyImportedUiSimplification() {
             try {
-                if (localStorage.getItem('lexicon_sync_imported_v32') !== '1') return;
+                localStorage.removeItem('lexicon_sync_imported_v32');
                 ['settingsStaticizeBox', 'settingsCopySyncBtn', 'settingsCopyFullSyncBox', 'modalCopySyncBtn', 'modalBakeHtmlBtn'].forEach(id => {
                     const el = document.getElementById(id);
-                    if (el) el.classList.add('hidden');
+                    if (el) el.classList.remove('hidden');
                 });
-                const importBtn = document.querySelector('button[onclick="importData()"]');
-                if (importBtn && importBtn.parentElement) {
-                    importBtn.parentElement.classList.remove('grid-cols-2');
-                    importBtn.parentElement.classList.add('grid-cols-1');
-                }
-                const modalDesc = document.getElementById('modalDesc');
-                if (modalDesc) {
-                    modalDesc.textContent = modalDesc.textContent.replace('，请选择备份方式：', '，当前已处于同步精简模式。');
-                }
             } catch (e) {}
         }
 
@@ -13028,7 +13024,7 @@ let fullAnsweringTipsBase = [
 
         // ==================== v3.5 Ultra GitHub API 多文件同步 + 收藏跨设备合并 + 历史足迹 + PDF文件名归类 ====================
         const DEFAULT_GH_CFG = {
-            token: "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",
+            token: "",
             owner: "eiren-max",
             repo: "Study_App",
             path: "knowledge.json",
@@ -13039,7 +13035,7 @@ let fullAnsweringTipsBase = [
             try {
                 const saved = JSON.parse(localStorage.getItem("lexicon_gh_cfg_v35") || "null");
                 if (saved && saved.owner && saved.repo) {
-                    return { ...DEFAULT_GH_CFG, ...saved, token: saved.token || DEFAULT_GH_CFG.token };
+                    return { ...DEFAULT_GH_CFG, ...saved, token: (saved.token || "").trim() };
                 }
             } catch (e) {}
             return { ...DEFAULT_GH_CFG };
@@ -13166,7 +13162,7 @@ let fullAnsweringTipsBase = [
         }
 
         function ghAuthHeader() {
-            const tk = GH_SYNC_CFG.token || "";
+            const tk = (GH_SYNC_CFG.token || "").trim();
             return tk.startsWith("github_pat_") ? `Bearer ${tk}` : `token ${tk}`;
         }
 
@@ -13424,6 +13420,11 @@ let fullAnsweringTipsBase = [
         // ==================== 题库 knowledge.json 推送（仅增改考点或手动推送触发，与收藏完全拆分） ====================
         async function checkAndSyncKnowledgeJsonToGithub(candidateItem, options) {
             const opts = options || {};
+            if (!(GH_SYNC_CFG.token || "").trim()) {
+                setCloudStageUI("error", "请先点右上角 ⚙️ 填入新的 GitHub Token 并保存", "");
+                showCloudToastBanner("未配置 GitHub Token（点 ⚙️ 设置填入即可同步）", "");
+                return { synced: false, reason: "no_token" };
+            }
             setCloudStageUI("checking", "① 正在校对远端 knowledge.json...", "");
 
             try {
@@ -13473,7 +13474,7 @@ let fullAnsweringTipsBase = [
                 showCloudToastBanner("JSON 已更新", syncCode);
                 return { synced: true, syncCode: syncCode };
             } catch (err) {
-                setCloudStageUI("error", `云端同步暂未完成（${err.message}）`, "");
+                setCloudStageUI("error", err.message.includes("401") ? "Token 已失效或无权限（HTTP 401），请点 ⚙️ 重新填入新 Token" : `云端同步暂未完成（${err.message}）`, "");
                 return { synced: false, error: err.message };
             }
         }
@@ -13544,7 +13545,7 @@ let fullAnsweringTipsBase = [
             const t = document.getElementById("cfgTokenInput").value.trim();
             GH_SYNC_CFG = { ...GH_SYNC_CFG, owner: o, repo: r, token: t };
             try { localStorage.setItem("lexicon_gh_cfg_v35", JSON.stringify(GH_SYNC_CFG)); } catch (e) {}
-            showCloudToastBanner("GitHub 云端配置已保存至本地", "");
+            showCloudToastBanner(t ? "GitHub 新 Token 已保存至本地（不会上传到仓库）" : "已清空本地 Token", "");
         }
 
         async function pullAllCloudDataNow() {
