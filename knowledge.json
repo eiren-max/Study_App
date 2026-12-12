@@ -1,7 +1,21 @@
 {
   "version": 9,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-12",
   "kb": [
+    {
+      "id": 1797068784952,
+      "discipline": "政治",
+      "subject": "必修一",
+      "module": "第一单元",
+      "title": "test",
+      "keywords": [
+        "test"
+      ],
+      "standardAnswer": "test",
+      "starred": false,
+      "stars": 0,
+      "category": ""
+    },
     {
       "id": 1,
       "subject": "必修一",
@@ -15,7 +29,8 @@
       "discipline": "政治",
       "starred": false,
       "stars": 0,
-      "category": ""
+      "category": "",
+      "starredAt": 1797061809986
     },
     {
       "id": 2,
@@ -30,7 +45,8 @@
       "discipline": "政治",
       "starred": false,
       "stars": 0,
-      "category": ""
+      "category": "",
+      "starredAt": 1797066568136
     },
     {
       "id": 3,
@@ -45,7 +61,8 @@
       "discipline": "政治",
       "starred": false,
       "stars": 0,
-      "category": ""
+      "category": "",
+      "starredAt": 1797066592772
     },
     {
       "id": 4,
@@ -3289,9 +3306,8 @@
       "discipline": "历史",
       "subject": "第一单元",
       "module": "第一单元 · 一、时空定位与整体阶段特征",
-      "title": "时空定位与整体阶段特征：经济",
+      "title": "汉恢复经济条件",
       "keywords": [
-        "时空定位与整体阶段特征",
         "经济",
         "文景之治",
         "光武中兴"
@@ -3299,7 +3315,8 @@
       "standardAnswer": "秦统一货币、度量衡恢复生产。西汉初休养生息出现\"文景之治\"，武帝时经济繁荣；东汉初出现\"光武中兴\"。",
       "starred": false,
       "stars": 0,
-      "category": ""
+      "category": "",
+      "starredAt": 1796536421543
     },
     {
       "id": 2011,
@@ -9947,5 +9964,6 @@
       ],
       "content": "1. 昼夜温差大小三要素：①地势高低（海拔高 → 大气稀薄 → 白天削弱弱、夜晚保温差 → 温差大）；②天气状况（晴天云少温差大，阴天温差小）；③下垫面性质（陆地比热容小于海洋，陆地温差大于海洋）。\n2. 渔场形成四大条件：沿海大陆架（光照充足光合作用强）、大河入海口（营养盐类汇入）、寒暖流交汇处（海水扰动营养物质上泛）、上升补偿流（离岸风吹拂深层海水上涌）。\n3. 盐场选址五条件：平坦开阔地形 + 晴天多蒸发旺气候 + 较高海水盐度 + 泥质海岸不易渗漏 + 洁净水质。"
     }
-  ]
+  ],
+  "syncCode": "61212 · 17:46"
 }
