@@ -314,21 +314,25 @@
     <!-- ==================== 主界面容器 ==================== -->
     <div id="appMainContainer" class="w-full max-w-xl md:max-w-2xl bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 md:p-7 relative">
         
-        <!-- 顶部快捷栏：4个纯图标按钮（无文字防拥挤） + 云端状态气泡 -->
-        <div class="relative flex items-center justify-between gap-2 mb-3">
-            <button id="top-fav-btn" onclick="switchTab('favorites')" aria-label="收藏" title="收藏" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-600 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800 text-base transition-all relative">
+        <!-- 顶部快捷栏：左侧收藏图标，右上角「📖 背书」图标+文字与 ☁️/🖨️/⚙️ 图标组 -->
+        <div class="relative flex items-center justify-between gap-1.5 mb-2.5">
+            <button id="top-fav-btn" onclick="switchTab('favorites')" aria-label="收藏" title="收藏" class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-600 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800 text-sm transition-all relative shrink-0">
                 <span>⭐</span>
-                <span id="favCountBadge" class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 bg-amber-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center">0</span>
+                <span id="favCountBadge" class="absolute -top-1 -right-1 px-1 min-w-[15px] h-4 bg-amber-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center">0</span>
             </button>
 
-            <div class="flex items-center gap-2">
-                <button id="top-cloud-btn" onclick="toggleCloudPopover()" aria-label="云端同步" title="云端同步" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-900/30 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-sky-600 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-base transition-all">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="top-pdf-btn" onclick="openPdfReader()" aria-label="背书" title="背书" class="h-9 px-2.5 inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800 text-xs font-bold transition-all whitespace-nowrap">
+                    <span>📖</span>
+                    <span>背书</span>
+                </button>
+                <button id="top-cloud-btn" onclick="toggleCloudPopover()" aria-label="云端同步" title="云端同步" class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-900/30 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-sky-600 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800 text-sm transition-all">
                     <span>☁️</span>
                 </button>
-                <button id="top-print-btn" onclick="openPrintModal()" aria-label="打印" title="打印" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-base transition-all">
+                <button id="top-print-btn" onclick="openPrintModal()" aria-label="打印" title="打印" class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 text-sm transition-all">
                     <span>🖨️</span>
                 </button>
-                <button id="top-settings-btn" onclick="openSettingsModal()" aria-label="设置" title="设置" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-base transition-all">
+                <button id="top-settings-btn" onclick="openSettingsModal()" aria-label="设置" title="设置" class="w-9 h-9 inline-flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm transition-all">
                     <span>⚙️</span>
                 </button>
             </div>
@@ -358,42 +362,42 @@
             </div>
         </div>
 
-        <!-- 标题区 -->
-        <div class="mb-4">
-            <h1 class="text-lg md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">📚 高中政史地全量背诵与纠错助手</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">动态读取云端 <code>knowledge.json</code>（共 <span id="totalCountBadge" class="font-semibold text-blue-600 dark:text-blue-400">559</span> 条）与三科技巧，支持自动去重推送与 PDF 全屏背书。</p>
+        <!-- 精简标题区（突出核心题库与知识点卡片） -->
+        <div class="mb-2.5 flex items-baseline justify-between gap-2">
+            <h1 class="text-base md:text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">📚 高中政史地全量背诵助手</h1>
+            <span class="text-[11px] text-slate-400 shrink-0">共 <span id="totalCountBadge" class="font-semibold text-blue-600 dark:text-blue-400">559</span> 条</span>
         </div>
 
-        <!-- 主导航栏（4格：搜索背诵 / 默写批改 / 答题技巧 / 背书PDF） -->
-        <div class="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl mb-4 text-center text-[11px] md:text-xs">
-            <button id="tab-search" onclick="switchTab('search')" class="py-2 px-1 font-medium rounded-lg bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm transition-all whitespace-nowrap">🔍 搜索背诵</button>
-            <button id="tab-correct" onclick="switchTab('correct')" class="py-2 px-1 font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all whitespace-nowrap">✍️ 默写批改</button>
-            <button id="tab-tips" onclick="switchTab('tips')" class="py-2 px-1 font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all whitespace-nowrap">💡 答题技巧</button>
-            <button id="tab-pdf" onclick="openPdfReader()" class="py-2 px-1 font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all whitespace-nowrap">📖 全屏背书</button>
+        <!-- 主导航栏（图标化呈现，保持清爽不拥挤） -->
+        <div class="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl mb-2.5 text-center text-xs">
+            <button id="tab-search" onclick="switchTab('search')" aria-label="搜索背诵" title="搜索背诵" class="py-1.5 px-1 font-semibold rounded-lg bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm transition-all">🔍</button>
+            <button id="tab-correct" onclick="switchTab('correct')" aria-label="默写批改" title="默写批改" class="py-1.5 px-1 font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">✍️</button>
+            <button id="tab-tips" onclick="switchTab('tips')" aria-label="答题技巧" title="答题技巧" class="py-1.5 px-1 font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">💡</button>
+            <button id="tab-add" onclick="openAddTab()" aria-label="录入考点" title="录入考点" class="py-1.5 px-1 font-semibold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">➕</button>
         </div>
 
         <!-- ==================== 1. 搜索背诵面板 ==================== -->
         <div id="panel-search" class="space-y-3">
-            <div class="grid grid-cols-4 gap-1.5 bg-slate-100/80 dark:bg-slate-900/60 p-1 rounded-xl text-xs font-semibold">
+            <div class="grid grid-cols-4 gap-1 bg-slate-100/80 dark:bg-slate-900/60 p-0.5 rounded-lg text-[11px] font-medium">
                 <button onclick="selectDiscipline('all')" id="disc-all" class="py-1.5 rounded-lg bg-blue-600 text-white transition-all">🌐 全部</button>
                 <button onclick="selectDiscipline('政治')" id="disc-pol" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">📕 政治</button>
                 <button onclick="selectDiscipline('历史')" id="disc-hist" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">📜 历史</button>
                 <button onclick="selectDiscipline('地理')" id="disc-geo" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">🌍 地理</button>
             </div>
 
-            <div id="subModuleBar" class="flex space-x-2 overflow-x-auto pb-1 text-xs no-scrollbar"></div>
+            <div id="subModuleBar" class="flex space-x-1.5 overflow-x-auto pb-0.5 text-[11px] no-scrollbar"></div>
 
             <div class="flex gap-2">
                 <div class="relative flex-1">
                     <input type="text" id="searchInput" placeholder="智能跳词关联搜索（如：原始社会矛盾、洋流作用）..." 
-                        class="w-full pl-3.5 pr-8 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-all"
+                        class="w-full pl-3 pr-7 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs transition-all"
                         oninput="handleSearch()">
                     <button id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">✕</button>
                 </div>
-                <button id="maskToggleSearch" onclick="toggleMaskMode()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 text-xs font-medium whitespace-nowrap transition-all" title="隐藏答案仅看标题自测">
+                <button id="maskToggleSearch" onclick="toggleMaskMode()" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap transition-all" title="隐藏答案仅看标题自测">
                     👁️ 遮罩
                 </button>
-                <button onclick="openAddTab()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap transition-all">
+                <button onclick="openAddTab()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap transition-all">
                     ➕
                 </button>
             </div>
@@ -403,17 +407,17 @@
                 <span class="text-[10px] text-blue-500 shrink-0">按匹配度排序</span>
             </div>
 
-            <div id="searchTip" class="text-[11px] text-slate-400 flex items-center justify-between px-0.5">
+            <div id="searchTip" class="text-[10px] text-slate-400/80 flex items-center justify-between px-0.5">
                 <span>💡 点击任意卡片打开大图沉浸背诵</span>
                 <span id="searchCountInfo"></span>
             </div>
 
-            <div id="searchResults" class="space-y-3 max-h-[54vh] md:max-h-[60vh] overflow-y-auto pr-1"></div>
+            <div id="searchResults" class="space-y-3.5 max-h-[68vh] md:max-h-[74vh] overflow-y-auto pr-1"></div>
         </div>
 
         <!-- ==================== 2. 三科答题技巧独立栏目 ==================== -->
         <div id="panel-tips" class="space-y-3 hidden">
-            <div class="grid grid-cols-4 gap-1.5 bg-slate-100/80 dark:bg-slate-900/60 p-1 rounded-xl text-xs font-semibold">
+            <div class="grid grid-cols-4 gap-1 bg-slate-100/80 dark:bg-slate-900/60 p-0.5 rounded-lg text-[11px] font-medium">
                 <button onclick="selectTipsDisc('all')" id="tips-disc-all" class="py-1.5 rounded-lg bg-purple-600 text-white transition-all">🌐 全部</button>
                 <button onclick="selectTipsDisc('政治')" id="tips-disc-pol" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">📕 政治</button>
                 <button onclick="selectTipsDisc('历史')" id="tips-disc-hist" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">📜 历史</button>
@@ -474,7 +478,7 @@
                 </div>
             </div>
 
-            <div class="text-[11px] text-slate-400 flex items-center justify-between px-0.5">
+            <div class="text-[10px] text-slate-400/80 flex items-center justify-between px-0.5">
                 <span>💡 点击技巧卡片可打开大图沉浸阅读</span>
                 <span id="tipsCountInfo"></span>
             </div>
@@ -11960,7 +11964,7 @@ let fullAnsweringTipsBase = [
                 </div>
 
                 <div class="flex items-start justify-between gap-2">
-                    <h3 class="font-bold text-slate-900 dark:text-white text-sm md:text-base leading-snug">${displayTitle}</h3>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-base md:text-lg leading-snug">${displayTitle}</h3>
                     <span class="text-[11px] text-blue-500 dark:text-blue-400 font-medium shrink-0 mt-0.5">大图 ↗</span>
                 </div>
 
@@ -11969,7 +11973,7 @@ let fullAnsweringTipsBase = [
                     🙈 答案已隐藏（点击卡片打开大图背诵）
                 </div>
                 ` : `
-                <p class="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line line-clamp-3">${displayAnswer}</p>
+                <p class="text-sm md:text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line line-clamp-4">${displayAnswer}</p>
                 `}
 
                 <div class="flex flex-wrap gap-1 pt-0.5">
@@ -12904,12 +12908,27 @@ let fullAnsweringTipsBase = [
 
         // ==================== v3.3 Pro GitHub API 自动去重同步 + 10s 横幅 + PDF 全屏背书 ====================
         const GH_SYNC_CFG = {
-            token: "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",
+            tokenKey: "lexicon_gh_sync_token_v1",
             owner: "eiren-max",
             repo: "Study_App",
             path: "knowledge.json",
             branch: "main"
         };
+        function getGithubSyncToken() {
+            try {
+                let saved = localStorage.getItem(GH_SYNC_CFG.tokenKey) || "";
+                if (!saved) {
+                    const entered = prompt("请输入用于推送 knowledge.json 的 GitHub Token（仅保存在当前浏览器本地，不会写入代码）：");
+                    if (entered && entered.trim()) {
+                        saved = entered.trim();
+                        localStorage.setItem(GH_SYNC_CFG.tokenKey, saved);
+                    }
+                }
+                return saved;
+            } catch (e) {
+                return "";
+            }
+        }
 
         let cloudPopoverOpen = false;
         let cloudToastTimer = null;
@@ -13026,7 +13045,7 @@ let fullAnsweringTipsBase = [
 
                 const getResp = await fetch(apiUrl, {
                     headers: {
-                        "Authorization": `token ${GH_SYNC_CFG.token}`,
+                        "Authorization": `token ${getGithubSyncToken()}`,
                         "Accept": "application/vnd.github.v3+json"
                     },
                     cache: "no-store"
@@ -13091,7 +13110,7 @@ let fullAnsweringTipsBase = [
                 const putResp = await fetch(`https://api.github.com/repos/${GH_SYNC_CFG.owner}/${GH_SYNC_CFG.repo}/contents/${GH_SYNC_CFG.path}`, {
                     method: "PUT",
                     headers: {
-                        "Authorization": `token ${GH_SYNC_CFG.token}`,
+                        "Authorization": `token ${getGithubSyncToken()}`,
                         "Content-Type": "application/json",
                         "Accept": "application/vnd.github.v3+json"
                     },
