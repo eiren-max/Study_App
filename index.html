@@ -287,7 +287,7 @@
         </div>
     </div>
 
-    <!-- ==================== 全屏 PDF 背书模式（仓库 PDF 按文件名自动归类） ==================== -->
+    <!-- ==================== 全屏 PDF 背书模式（仓库 PDF 按文件名自动归类 + 高清多指缩放渲染） ==================== -->
     <div id="pdfReaderOverlay">
         <div class="px-3 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
             <button onclick="closePdfReader()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-100 border border-slate-700">
@@ -305,13 +305,22 @@
             <div id="pdfRepoSummary" class="text-xs text-slate-400">正在扫描仓库中的 PDF 资料...</div>
             <div id="pdfRepoListContainer" class="space-y-2.5"></div>
         </div>
-        <div id="pdfFrameSection" class="hidden flex-1 flex flex-col">
-            <div class="px-3 py-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-                <button onclick="backToPdfList()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs text-slate-200 font-semibold">← 返回 PDF 列表</button>
-                <span id="pdfActiveFileLabel" class="text-xs text-slate-300 truncate"></span>
-                <a id="pdfExternalLink" href="#" target="_blank" rel="noopener" class="text-xs text-sky-400 underline shrink-0">新窗口打开 ↗</a>
+        <div id="pdfFrameSection" class="hidden flex-1 flex flex-col min-h-0">
+            <div class="px-2.5 py-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-1.5 shrink-0 flex-wrap">
+                <button onclick="backToPdfList()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-semibold shrink-0">← 列表</button>
+                <span id="pdfActiveFileLabel" class="text-[11px] text-slate-300 truncate max-w-[130px] sm:max-w-[220px]"></span>
+                <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl px-1.5 py-0.5 shrink-0">
+                    <button onclick="adjustPdfZoom(-0.25)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm flex items-center justify-center" title="缩小">−</button>
+                    <button onclick="resetPdfZoom()" id="pdfZoomLabel" class="px-1.5 text-[11px] font-mono text-sky-300 font-bold min-w-[46px] text-center" title="点击恢复适屏宽度">100%</button>
+                    <button onclick="adjustPdfZoom(0.25)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm flex items-center justify-center" title="放大">＋</button>
+                </div>
+                <a id="pdfExternalLink" href="#" target="_blank" rel="noopener" class="text-[11px] text-sky-400 underline shrink-0">原文件 ↗</a>
             </div>
-            <iframe id="pdfViewerFrame" src="about:blank" class="w-full flex-1 border-0 bg-white" title="仓库 PDF 背书阅读器"></iframe>
+            <div id="pdfCanvasScrollArea" class="flex-1 overflow-auto bg-slate-950 p-2 sm:p-4 relative" style="touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch;">
+                <div id="pdfLoadingHint" class="py-12 text-center text-xs text-slate-400">正在加载并高清渲染 PDF 页面...</div>
+                <div id="pdfPagesWrapper" class="mx-auto flex flex-col items-center gap-3 origin-top-left"></div>
+                <iframe id="pdfViewerFrame" src="about:blank" class="hidden w-full h-full border-0 bg-white" title="仓库 PDF 背书阅读器"></iframe>
+            </div>
         </div>
     </div>
 
@@ -855,9 +864,9 @@
 
                 <div class="p-4 bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/60 rounded-2xl space-y-2.5">
                     <div class="text-sm font-bold text-purple-950 dark:text-purple-200">📋 版本更新日志</div>
-                    <p class="text-xs text-purple-800/80 dark:text-purple-300/80 leading-relaxed">查看助手从 v1.0 到最新 v3.3 Pro 的全部迭代历程与功能升级明细。</p>
+                    <p class="text-xs text-purple-800/80 dark:text-purple-300/80 leading-relaxed">查看助手从 v1.0 到最新 v3.5 Ultra 的完整迭代历程与功能升级明细。</p>
                     <button onclick="openChangelogModal()" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-xs transition-colors shadow-sm">
-                        📖 查看详细版本更新日志 (v3.3 Pro)
+                        📖 查看完整版本更新日志 (v1.0 → v3.5 Ultra)
                     </button>
                 </div>
 
@@ -880,27 +889,104 @@
         </div>
     </div>
 
-    <!-- ==================== 版本更新日志弹窗 ==================== -->
+    <!-- ==================== 版本更新日志弹窗（v1.0 至 v3.5 Ultra 完整版） ==================== -->
     <div id="changelogModal" onclick="closeChangelogModal()" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-3 md:p-6 z-50">
         <div onclick="event.stopPropagation()" class="w-full max-w-lg max-h-[88vh] bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden animate-pop">
             <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full">📋 助手版本更新日志 (v3.3 Pro)</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full">📋 助手完整版本更新日志 (v1.0 → v3.5 Ultra)</span>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold transition-colors">
                     ✕
                 </button>
             </div>
-            <div class="p-5 md:p-6 overflow-y-auto flex-1 space-y-4 text-xs md:text-sm text-slate-700 dark:text-slate-200">
+            <div class="p-5 md:p-6 overflow-y-auto flex-1 space-y-3.5 text-xs md:text-sm text-slate-700 dark:text-slate-200">
                 <div class="p-3.5 bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 rounded-2xl space-y-1">
-                    <p class="font-bold text-sky-950 dark:text-sky-200">当前版本：v3.3 Pro（GitHub API 自动去重推送 + YYMDD·HH:MM 版本码 + 10s 横幅 + 全屏 PDF 背书）</p>
-                    <p class="text-[11px] text-sky-800/80 dark:text-sky-300/80">更新日期：2026年12月12日</p>
+                    <p class="font-bold text-sky-950 dark:text-sky-200">当前版本：v3.5 Ultra（云端独立合并 + 历史足迹 + PDF 高清多指缩放阅读器）</p>
+                    <p class="text-[11px] text-sky-800/80 dark:text-sky-300/80">更新日期：2026年12月13日</p>
                 </div>
-                <div class="space-y-3">
-                    <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-emerald-500/80 dark:border-emerald-600 rounded-2xl space-y-1.5">
-                        <h3 class="font-bold text-slate-900 dark:text-white">🚀 v3.3 Pro 自动化与阅读升级</h3>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">① 启动页底部新增带渐变光束与发光字效的 <code>Powered by Gemini</code> 标识；<br>② 顶部精简为 4 个纯图标按钮，点开「☁️」显示“正在校对 → 正在同步 → 已完成”横向进度条与同步代码；未点开时主界面显示带右上角 <code>✕</code> 的长条通知，10 秒后自动消失；<br>③ 新增/收藏/导入同步码时自动校验远端 <code>knowledge.json</code> 是否已有该知识点，不存在则自动推送并生成 <code>YYMDD · HH:MM</code> 版本号；<br>④ 新增「📖 全屏背书」模式，直接读取仓库中的 <code>test one.pdf</code> 并支持学科与必修册别筛选。</p>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border-2 border-sky-500/80 dark:border-sky-500 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">✨ v3.5 Ultra（当前最新）</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 font-semibold">2026-12-13</span>
                     </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ① <b>PDF 缩放与高清渲染升级</b>：基于 PDF.js 重构全屏背书阅读器，支持 iPhone / iPad 双指捏合缩放、按钮自由放大/缩小（50%~300%）、自适应屏幕宽度与全页高清流畅滑动；<br>
+                        ② <b>收藏与题库云端拆分合并</b>：收藏与星级独立同步至 <code>favorites.json</code>，跨设备按 ID 自动合并并保留最高星级，不再误触发题库重复提示；<br>
+                        ③ <b>历史足迹云端同步</b>：左上角新增「🕒 历史记录」，自动记录浏览、默写、增改与收藏足迹并同步至 <code>history.json</code>，点击可直达原考点；<br>
+                        ④ <b>安全删除与自定义模块</b>：删除考点/清空历史前增设二次云端同步确认；新增考点下拉支持「＋ 新加书本 / 模块...」；大图卡片正文放大，底部按钮改为图标在上文字在下。
+                    </p>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-emerald-500/70 dark:border-emerald-600/70 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">🚀 v3.3 Pro 云端自动化与全屏 PDF</h3>
+                        <span class="text-[10px] text-slate-400">2026-12-12</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ① 启动页底部新增带渐变光束与发光字效的 <code>Powered by Gemini</code> 标识；<br>
+                        ② 顶部云端气泡显示“正在校对 → 正在同步 → 已完成”横向进度条与 <code>YYMDD · HH:MM</code> 同步代码，主界面配备 10 秒自动消失通知横幅；<br>
+                        ③ 新增「📖 全屏背书」模式，自动读取仓库中的 PDF 资料并按文件名“政治 / 历史 / 地理”分类。
+                    </p>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">🎨 v3.2 极简图标顶栏与动效升级</h3>
+                        <span class="text-[10px] text-slate-400">2026-12-08</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ① 引入弹簧微交互与卡片错峰入场动效（支持系统“减弱动态效果”无障碍适配）；<br>
+                        ② 优化 iOS Safari 点击按压反馈与单手操作布局；<br>
+                        ③ 规范全库学科排序（政治 → 历史 → 地理）与单元模块导航条自动居中滚动。
+                    </p>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">🖨️ v3.0 隔空打印 (AirPrint) 与增量短同步码</h3>
+                        <span class="text-[10px] text-slate-400">2026-11-25</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ① 新增专属 A4 纸质背诵单打印引擎，支持「完整背诵版 / 关键词挖空默写卷 / 纯题干自测默写卷」三种排版与 Lexicon 左上角页眉标识；<br>
+                        ② 内置原生 <code>deflate-raw</code> 增量压缩引擎（<code>LEX9D:</code>），仅提取增删改与收藏星级差异，同步码体积缩小超 95%，微信发送不折叠；<br>
+                        ③ 支持一键下载「永久固化独立 HTML 备份文件」，并把“术语转化”正式并入三科答题技巧库。
+                    </p>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">⭐ v2.5 重点收藏星级体系与三科答题技巧</h3>
+                        <span class="text-[10px] text-slate-400">2026-11-10</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ① 上线 1~3 星重点标星（一般掌握 / 高频重点 / 必考死磕）与自定义分类标签（考前必背、高频大题、易错易混等），支持“仅抽查已收藏考点”与一键导出背诵小抄；<br>
+                        ② 独立设立「💡 答题技巧」栏目，收录政史地主观题答题模板、唯物史观分析法与地理区位模板，支持自由增改；<br>
+                        ③ 新增沉浸式大图卡片弹窗，支持上一条 / 下一条快速切换翻阅。
+                    </p>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">🧠 v2.0 智能关联拆词与遮罩自测</h3>
+                        <span class="text-[10px] text-slate-400">2026-10-18</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ① 内置高一政史地专业词典分词引擎，支持跳词多关键词关联检索、多维匹配度加权排序与关键词高亮标注；<br>
+                        ② 上线「👁️ 遮罩自测」模式，一键隐藏标准答案仅看题干背诵；未查到的知识点支持一键带入标题快捷新增；<br>
+                        ③ 适配深色模式（跟随系统 / 浅色 / 深色三档切换）。
+                    </p>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">📚 v1.0 初始版本发布</h3>
+                        <span class="text-[10px] text-slate-400">2026-09-20</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        搭建高中政治（必修一、必修二）、历史（中外历史纲要上第一至四单元）、地理（必修一宇宙、大气、水）三科核心考点检索、关键词智能默写批改与本地离线存储基础框架。
+                    </p>
                 </div>
             </div>
             <div class="px-5 py-3 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end shrink-0">
@@ -13555,7 +13641,33 @@ let fullAnsweringTipsBase = [
             showCloudToastBanner(`已完成题库(${knowledgeBase.length}条)、收藏与历史云端合并`, "");
         }
 
-        // ==================== 全屏 PDF 背书模式：拉取仓库所有 .pdf 并按文件名含“政治/历史/地理”归类 ====================
+        // ==================== 全屏 PDF 背书模式：拉取仓库所有 .pdf + PDF.js 高清可缩放渲染 ====================
+        let currentPdfDoc = null;
+        let currentPdfZoom = 1.0;
+        let pdfBasePageWidth = 0;
+        let pdfRenderSeq = 0;
+        let pdfJsLoadingPromise = null;
+
+        function ensurePdfJsLoaded() {
+            if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+            if (pdfJsLoadingPromise) return pdfJsLoadingPromise;
+            pdfJsLoadingPromise = new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+                script.onload = () => {
+                    if (window.pdfjsLib) {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+                        resolve(window.pdfjsLib);
+                    } else {
+                        reject(new Error("PDF.js 未初始化"));
+                    }
+                };
+                script.onerror = () => reject(new Error("PDF 引擎加载失败"));
+                document.head.appendChild(script);
+            });
+            return pdfJsLoadingPromise;
+        }
+
         function openPdfReader() {
             const overlay = document.getElementById("pdfReaderOverlay");
             if (overlay) overlay.classList.add("active");
@@ -13568,6 +13680,7 @@ let fullAnsweringTipsBase = [
             if (overlay) overlay.classList.remove("active");
             const frame = document.getElementById("pdfViewerFrame");
             if (frame) frame.setAttribute("src", "about:blank");
+            currentPdfDoc = null;
         }
 
         function backToPdfList() {
@@ -13575,6 +13688,7 @@ let fullAnsweringTipsBase = [
             const frameSec = document.getElementById("pdfFrameSection");
             if (listSec) listSec.classList.remove("hidden");
             if (frameSec) frameSec.classList.add("hidden");
+            currentPdfDoc = null;
         }
 
         function selectPdfSubject(sub, btnEl) {
@@ -13633,7 +13747,7 @@ let fullAnsweringTipsBase = [
             if (!box) return;
             const filtered = cachedRepoPdfs.filter(f => pdfSubject === "全部" || f.category === pdfSubject);
             if (sumEl) {
-                sumEl.textContent = `仓库共发现 ${cachedRepoPdfs.length} 份 PDF（当前筛选：${pdfSubject}，共 ${filtered.length} 份 · 点击后加载预览，避免 404）`;
+                sumEl.textContent = `仓库共发现 ${cachedRepoPdfs.length} 份 PDF（当前筛选：${pdfSubject}，共 ${filtered.length} 份 · 支持双指缩放与按钮放大）`;
             }
             if (filtered.length === 0) {
                 box.innerHTML = `<div class="p-6 text-center bg-slate-900 border border-slate-800 rounded-2xl text-xs text-slate-400">
@@ -13655,21 +13769,172 @@ let fullAnsweringTipsBase = [
             `).join("");
         }
 
-        function openSinglePdfItem(filteredIdx) {
+        function updatePdfZoomUI() {
+            const lbl = document.getElementById("pdfZoomLabel");
+            if (lbl) lbl.textContent = `${Math.round(currentPdfZoom * 100)}%`;
+            const wrapper = document.getElementById("pdfPagesWrapper");
+            if (wrapper && pdfBasePageWidth > 0) {
+                const targetW = Math.round(pdfBasePageWidth * currentPdfZoom);
+                wrapper.style.width = `${targetW}px`;
+                wrapper.querySelectorAll("canvas").forEach(cv => {
+                    cv.style.width = `${targetW}px`;
+                    cv.style.height = "auto";
+                });
+            }
+        }
+
+        async function adjustPdfZoom(delta) {
+            const next = Math.min(3.0, Math.max(0.5, Number((currentPdfZoom + delta).toFixed(2))));
+            if (next === currentPdfZoom) return;
+            currentPdfZoom = next;
+            updatePdfZoomUI();
+            if (currentPdfDoc) {
+                await renderAllPdfPages(currentPdfDoc);
+            }
+        }
+
+        async function resetPdfZoom() {
+            currentPdfZoom = 1.0;
+            updatePdfZoomUI();
+            if (currentPdfDoc) {
+                await renderAllPdfPages(currentPdfDoc);
+            }
+        }
+
+        async function renderAllPdfPages(pdfDoc) {
+            const seq = ++pdfRenderSeq;
+            const wrapper = document.getElementById("pdfPagesWrapper");
+            const scrollArea = document.getElementById("pdfCanvasScrollArea");
+            const hint = document.getElementById("pdfLoadingHint");
+            if (!wrapper || !scrollArea) return;
+
+            const containerW = Math.max(280, scrollArea.clientWidth - 24);
+            pdfBasePageWidth = containerW;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+            wrapper.innerHTML = "";
+            wrapper.style.width = `${Math.round(containerW * currentPdfZoom)}px`;
+            if (hint) hint.classList.add("hidden");
+
+            for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+                if (seq !== pdfRenderSeq) return;
+                const page = await pdfDoc.getPage(pageNum);
+                const unscaledViewport = page.getViewport({ scale: 1 });
+                const fitScale = (containerW / unscaledViewport.width) * currentPdfZoom;
+                const viewport = page.getViewport({ scale: fitScale * dpr });
+
+                const pageCard = document.createElement("div");
+                pageCard.className = "relative bg-white rounded-lg shadow-lg overflow-hidden";
+
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.floor(viewport.width);
+                canvas.height = Math.floor(viewport.height);
+                const cssW = Math.round(containerW * currentPdfZoom);
+                canvas.style.width = `${cssW}px`;
+                canvas.style.height = "auto";
+                canvas.style.display = "block";
+
+                const badge = document.createElement("div");
+                badge.className = "absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/75 text-white text-[10px] font-mono pointer-events-none";
+                badge.textContent = `${pageNum} / ${pdfDoc.numPages}`;
+
+                pageCard.appendChild(canvas);
+                pageCard.appendChild(badge);
+                wrapper.appendChild(pageCard);
+
+                const ctx = canvas.getContext("2d");
+                await page.render({ canvasContext: ctx, viewport }).promise;
+            }
+        }
+
+        async function openSinglePdfItem(filteredIdx) {
             const filtered = cachedRepoPdfs.filter(f => pdfSubject === "全部" || f.category === pdfSubject);
             const item = filtered[filteredIdx];
             if (!item) return;
+
             const listSec = document.getElementById("pdfListSection");
             const frameSec = document.getElementById("pdfFrameSection");
             const frame = document.getElementById("pdfViewerFrame");
+            const wrapper = document.getElementById("pdfPagesWrapper");
+            const hint = document.getElementById("pdfLoadingHint");
             const extLink = document.getElementById("pdfExternalLink");
             const labelEl = document.getElementById("pdfActiveFileLabel");
+
             if (listSec) listSec.classList.add("hidden");
             if (frameSec) frameSec.classList.remove("hidden");
-            if (frame) frame.setAttribute("src", item.pagesUrl);
             if (extLink) extLink.setAttribute("href", item.rawGithubUrl);
             if (labelEl) labelEl.textContent = `${item.category} · ${item.displayName}`;
+
+            currentPdfZoom = 1.0;
+            updatePdfZoomUI();
+            if (wrapper) wrapper.innerHTML = "";
+            if (frame) frame.classList.add("hidden");
+            if (hint) {
+                hint.classList.remove("hidden");
+                hint.textContent = "正在加载并高清渲染 PDF 页面（支持双指捏合与按钮缩放）...";
+            }
+
+            try {
+                const pdfjs = await ensurePdfJsLoaded();
+                const loadingTask = pdfjs.getDocument({ url: item.pagesUrl });
+                const pdfDoc = await loadingTask.promise;
+                currentPdfDoc = pdfDoc;
+                await renderAllPdfPages(pdfDoc);
+            } catch (err) {
+                console.warn("PDF.js 渲染降级为原生预览：", err);
+                if (hint) hint.classList.add("hidden");
+                if (frame) {
+                    frame.classList.remove("hidden");
+                    frame.setAttribute("src", item.pagesUrl);
+                }
+            }
         }
+
+        // 支持 iPhone / iPad 触摸屏双指捏合缩放 PDF
+        (function setupPdfPinchZoom() {
+            let pinchStartDist = 0;
+            let pinchStartZoom = 1.0;
+            let pinchActive = false;
+
+            function getTouchDist(touches) {
+                const dx = touches[0].clientX - touches[1].clientX;
+                const dy = touches[0].clientY - touches[1].clientY;
+                return Math.hypot(dx, dy);
+            }
+
+            window.addEventListener("DOMContentLoaded", () => {
+                const area = document.getElementById("pdfCanvasScrollArea");
+                if (!area) return;
+
+                area.addEventListener("touchstart", (e) => {
+                    if (e.touches.length === 2 && currentPdfDoc) {
+                        pinchActive = true;
+                        pinchStartDist = getTouchDist(e.touches);
+                        pinchStartZoom = currentPdfZoom;
+                    }
+                }, { passive: true });
+
+                area.addEventListener("touchmove", (e) => {
+                    if (!pinchActive || e.touches.length !== 2 || !currentPdfDoc) return;
+                    e.preventDefault();
+                    const curDist = getTouchDist(e.touches);
+                    if (pinchStartDist > 0) {
+                        const scaleRatio = curDist / pinchStartDist;
+                        currentPdfZoom = Math.min(3.0, Math.max(0.5, Number((pinchStartZoom * scaleRatio).toFixed(2))));
+                        updatePdfZoomUI();
+                    }
+                }, { passive: false });
+
+                area.addEventListener("touchend", async (e) => {
+                    if (pinchActive && e.touches.length < 2) {
+                        pinchActive = false;
+                        if (currentPdfDoc) {
+                            await renderAllPdfPages(currentPdfDoc);
+                        }
+                    }
+                }, { passive: true });
+            });
+        })();
 
         // 启动时静默拉取并合并云端收藏与历史记录
         window.addEventListener("DOMContentLoaded", () => {
