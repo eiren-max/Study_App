@@ -14014,13 +14014,14 @@ let fullAnsweringTipsBase = [
             fullPoliticalKnowledgeBase.forEach(item => {
                 if (item.discipline !== disc) return;
                 const s = (item.subject || "未分类").trim();
+                if (!s || s === "__ADD_BOOK__" || s.startsWith("__")) return;
                 map.set(s, (map.get(s) || 0) + 1);
             });
             const newSubSel = document.getElementById("newSubject");
             if (newSubSel && getEditingDiscipline() === disc) {
                 Array.from(newSubSel.options).forEach(opt => {
                     const v = (opt.value || "").trim();
-                    if (!v || v === "__custom__" || v === "custom" || v.startsWith("＋") || v.startsWith("+")) return;
+                    if (!v || v === "__custom__" || v === "custom" || v === "__ADD_BOOK__" || v.startsWith("__") || v.startsWith("＋") || v.startsWith("+")) return;
                     if (!map.has(v)) map.set(v, 0);
                 });
             }
@@ -14099,7 +14100,7 @@ let fullAnsweringTipsBase = [
         function addSubjectFromManager() {
             const input = document.getElementById("subjectMgrAddInput");
             const val = input ? input.value.trim() : "";
-            if (!val) return;
+            if (!val || val.startsWith("__")) return;
             const customInput = document.getElementById("customBookInput");
             if (customInput) customInput.value = val;
             if (typeof confirmAddCustomBook === "function") {
@@ -14247,6 +14248,9 @@ let fullAnsweringTipsBase = [
             renderSubModuleBar();
             handleSearch();
             renderAssignModulesPane();
+            if (typeof syncKnowledgeWithGithub === "function") {
+                syncKnowledgeWithGithub(false).catch(() => {});
+            }
             window.alert(`已将 ${checkedMods.size} 个单元/课次（共 ${movedCount} 条考点）统一移入「${targetSubj}」！`);
         }
 
