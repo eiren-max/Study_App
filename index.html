@@ -408,12 +408,7 @@
                 <button onclick="selectDiscipline('地理')" id="disc-geo" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">🌍 地理</button>
             </div>
 
-            <div class="flex items-center gap-1.5">
-                <div id="subModuleBar" class="flex-1 flex space-x-2 overflow-x-auto pb-1 text-xs no-scrollbar"></div>
-                <button type="button" onclick="openCatalogManagerModal()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold" title="管理目录：新增、拆分、合并、删减">
-                    🗂️ 目录
-                </button>
-            </div>
+            <div id="subModuleBar" class="flex space-x-2 overflow-x-auto pb-1 text-xs no-scrollbar"></div>
 
             <div class="flex gap-2">
                 <div class="relative flex-1">
@@ -679,10 +674,15 @@
                 </div>
                 <div>
                     <label class="block text-xs md:text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">模块/单元分类：</label>
-                    <select id="newSubject" onchange="onNewSubjectSelectChange()" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
-                        <option value="必修一">必修一·中特</option>
-                        <option value="必修二">必修二·经济</option>
-                    </select>
+                    <div class="flex gap-1.5">
+                        <select id="newSubject" onchange="onNewSubjectSelectChange()" class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm">
+                            <option value="必修一">必修一·中特</option>
+                            <option value="必修二">必修二·经济</option>
+                        </select>
+                        <button type="button" onclick="openSubjectManagerModal()" class="shrink-0 px-3 py-2.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-xl text-xs font-semibold whitespace-nowrap" title="管理必修一、必修二等大板块及批量归类单元/课次">
+                            🗂️ 管理
+                        </button>
+                    </div>
                 </div>
             </div>
             <div id="customBookRow" class="hidden p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl space-y-2">
@@ -14003,116 +14003,251 @@ let fullAnsweringTipsBase = [
         })();
 
 
-        // ==================== v3.6 目录管理（拆分 / 合并 / 删减 + 安全确认） ====================
-        function getActiveCatalogDiscipline() {
-            return (typeof currentDiscipline !== "undefined" && currentDiscipline !== "all") ? currentDiscipline : "政治";
+        // ==================== v3.6 书本/大板块管理（必修一、必修二等）+ 单元/课次批量归类 ====================
+        function getEditingDiscipline() {
+            const sel = document.getElementById("newDiscipline");
+            return (sel && sel.value) ? sel.value : "政治";
         }
 
-        function openCatalogManagerModal() {
-            const modal = document.getElementById("catalogManagerModal");
+        function getSubjectListForDiscipline(disc) {
+            const map = new Map();
+            fullPoliticalKnowledgeBase.forEach(item => {
+                if (item.discipline !== disc) return;
+                const s = (item.subject || "未分类").trim();
+                map.set(s, (map.get(s) || 0) + 1);
+            });
+            const newSubSel = document.getElementById("newSubject");
+            if (newSubSel && getEditingDiscipline() === disc) {
+                Array.from(newSubSel.options).forEach(opt => {
+                    const v = (opt.value || "").trim();
+                    if (!v || v === "__custom__" || v === "custom" || v.startsWith("＋") || v.startsWith("+")) return;
+                    if (!map.has(v)) map.set(v, 0);
+                });
+            }
+            return map;
+        }
+
+        function openSubjectManagerModal(initialTab) {
+            const modal = document.getElementById("subjectManagerModal");
             if (!modal) return;
-            renderCatalogManagerList();
+            const disc = getEditingDiscipline();
+            const labelEl = document.getElementById("subjectMgrDiscLabel");
+            if (labelEl) labelEl.textContent = disc;
+            switchSubjectMgrTab(initialTab || "books");
             modal.classList.remove("hidden");
             modal.classList.add("flex");
         }
 
-        function closeCatalogManagerModal() {
-            const modal = document.getElementById("catalogManagerModal");
+        function closeSubjectManagerModal() {
+            const modal = document.getElementById("subjectManagerModal");
             if (!modal) return;
             modal.classList.add("hidden");
             modal.classList.remove("flex");
         }
 
-        function renderCatalogManagerList() {
-            const disc = getActiveCatalogDiscipline();
-            const labelEl = document.getElementById("catalogMgrDiscLabel");
-            const listEl = document.getElementById("catalogMgrList");
-            if (labelEl) labelEl.textContent = disc;
+        function switchSubjectMgrTab(tab) {
+            const booksPane = document.getElementById("subjectMgrBooksPane");
+            const assignPane = document.getElementById("subjectMgrAssignPane");
+            const btnBooks = document.getElementById("subjTabBtn-books");
+            const btnAssign = document.getElementById("subjTabBtn-assign");
+            const activeCls = "py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm";
+            const idleCls = "py-1.5 rounded-lg text-slate-500 dark:text-slate-400";
+
+            if (tab === "assign") {
+                if (booksPane) booksPane.classList.add("hidden");
+                if (assignPane) assignPane.classList.remove("hidden");
+                if (btnBooks) btnBooks.className = idleCls;
+                if (btnAssign) btnAssign.className = activeCls;
+                renderAssignModulesPane();
+            } else {
+                if (booksPane) booksPane.classList.remove("hidden");
+                if (assignPane) assignPane.classList.add("hidden");
+                if (btnBooks) btnBooks.className = activeCls;
+                if (btnAssign) btnAssign.className = idleCls;
+                renderSubjectManagerList();
+            }
+        }
+
+        function renderSubjectManagerList() {
+            const disc = getEditingDiscipline();
+            const listEl = document.getElementById("subjectMgrList");
             if (!listEl) return;
 
-            const counts = new Map();
-            fullPoliticalKnowledgeBase.forEach(item => {
-                if (item.discipline !== disc) return;
-                const mod = item.module || "未分类";
-                counts.set(mod, (counts.get(mod) || 0) + 1);
-            });
-
+            const counts = getSubjectListForDiscipline(disc);
             if (counts.size === 0) {
-                listEl.innerHTML = `<div class="p-6 text-center text-slate-400">当前「${escapeHTML(disc)}」学科下暂无目录。</div>`;
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-400">当前「${escapeHTML(disc)}」学科下暂无书本/大板块。</div>`;
                 return;
             }
 
-            listEl.innerHTML = Array.from(counts.entries()).map(([mod, cnt]) => {
-                const safeMod = mod.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+            listEl.innerHTML = Array.from(counts.entries()).map(([subj, cnt]) => {
+                const safeSubj = subj.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
                 return `
                     <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <div class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(mod)}</div>
+                            <div class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(subj)}</div>
                             <div class="text-[10px] text-slate-400 mt-0.5">共 ${cnt} 条考点</div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="promptRenameOrSplitCatalog('${safeMod}')" class="px-2 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 text-[11px] font-semibold">改名</button>
-                            <button type="button" onclick="deleteModuleCatalog('${disc}', '${safeMod}')" class="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">删除</button>
+                            <button type="button" onclick="promptRenameSubject('${safeSubj}')" class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 text-[11px] font-semibold">改名</button>
+                            <button type="button" onclick="deleteSubjectCatalog('${disc}', '${safeSubj}')" class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">删除</button>
                         </div>
                     </div>
                 `;
             }).join("");
         }
 
-        function promptRenameOrSplitCatalog(oldMod) {
-            const disc = getActiveCatalogDiscipline();
-            const nextMod = window.prompt(`请输入「${oldMod}」的新目录名称（改名/合并到已有名称）：`, oldMod);
-            if (!nextMod || !nextMod.trim() || nextMod.trim() === oldMod) return;
-            splitModuleCatalog(disc, oldMod, nextMod.trim());
-            renderCatalogManagerList();
+        function addSubjectFromManager() {
+            const input = document.getElementById("subjectMgrAddInput");
+            const val = input ? input.value.trim() : "";
+            if (!val) return;
+            const customInput = document.getElementById("customBookInput");
+            if (customInput) customInput.value = val;
+            if (typeof confirmAddCustomBook === "function") {
+                confirmAddCustomBook();
+            } else {
+                const sel = document.getElementById("newSubject");
+                if (sel && !Array.from(sel.options).some(o => o.value === val)) {
+                    const opt = document.createElement("option");
+                    opt.value = val;
+                    opt.textContent = val;
+                    sel.insertBefore(opt, sel.lastElementChild);
+                    sel.value = val;
+                }
+            }
+            if (input) input.value = "";
+            renderSubjectManagerList();
         }
 
-        function splitModuleCatalog(discipline, moduleName, newModuleName) {
-            if (!moduleName || !newModuleName) return;
+        function promptRenameSubject(oldSubj) {
+            const disc = getEditingDiscipline();
+            const nextSubj = window.prompt(`请输入「${oldSubj}」的新名称（若输入已有名称则自动合并）：`, oldSubj);
+            if (!nextSubj || !nextSubj.trim() || nextSubj.trim() === oldSubj) return;
+            const target = nextSubj.trim();
+
             fullPoliticalKnowledgeBase.forEach(item => {
-                if (item.discipline === discipline && item.module === moduleName) {
-                    item.module = newModuleName;
+                if (item.discipline === disc && (item.subject || "").trim() === oldSubj) {
+                    item.subject = target;
                 }
             });
+
             saveAllDataLocal();
+            if (typeof updateAddSubjectOptions === "function") updateAddSubjectOptions();
             renderSubModuleBar();
             handleSearch();
+            renderSubjectManagerList();
         }
 
-        function mergeModuleCatalog(discipline, sourceModule, targetModule) {
-            if (!sourceModule || !targetModule || sourceModule === targetModule) return;
-            splitModuleCatalog(discipline, sourceModule, targetModule);
-        }
-
-        // 目录删减：默认迁回「未分类」（防止误删丢考点），同时提供“连同考点一起删除”的二次确认
-        function deleteModuleCatalog(discipline, moduleName) {
+        function deleteSubjectCatalog(disc, subj) {
             const affected = fullPoliticalKnowledgeBase.filter(
-                item => item.discipline === discipline && item.module === moduleName
+                item => item.discipline === disc && (item.subject || "").trim() === subj
             );
-            if (affected.length === 0) return;
 
-            confirmSafeDelete(`目录「${moduleName}」（含 ${affected.length} 条考点）`, () => {
-                const alsoDeleteItems = window.confirm(
-                    `是否连同该目录下的 ${affected.length} 条考点一起彻底删除？\n\n• 点「确定」：彻底删除这 ${affected.length} 条考点\n• 点「取消」：仅移除目录，将考点安全迁入「未分类」`
-                );
-                if (alsoDeleteItems) {
-                    fullPoliticalKnowledgeBase = fullPoliticalKnowledgeBase.filter(
-                        item => !(item.discipline === discipline && item.module === moduleName)
+            confirmSafeDelete(`大板块「${subj}」（含 ${affected.length} 条考点）`, () => {
+                if (affected.length > 0) {
+                    const alsoDeleteItems = window.confirm(
+                        `是否连同「${subj}」下的 ${affected.length} 条考点一起彻底删除？\n\n• 点「确定」：彻底删除这 ${affected.length} 条考点\n• 点「取消」：仅移除板块，将考点安全迁入「未分类」`
                     );
-                } else {
-                    affected.forEach(item => {
-                        item.module = "未分类";
+                    if (alsoDeleteItems) {
+                        fullPoliticalKnowledgeBase = fullPoliticalKnowledgeBase.filter(
+                            item => !(item.discipline === disc && (item.subject || "").trim() === subj)
+                        );
+                    } else {
+                        affected.forEach(item => { item.subject = "未分类"; });
+                    }
+                }
+                const sel = document.getElementById("newSubject");
+                if (sel) {
+                    Array.from(sel.options).forEach(opt => {
+                        if (opt.value === subj) opt.remove();
                     });
                 }
-                if (typeof currentModule !== "undefined" && currentModule === moduleName) {
-                    currentModule = "all";
-                }
                 saveAllDataLocal();
+                if (typeof updateAddSubjectOptions === "function") updateAddSubjectOptions();
                 renderSubModuleBar();
                 handleSearch();
-                renderCatalogManagerList();
+                renderSubjectManagerList();
                 if (typeof updateTotalCount === "function") updateTotalCount();
             });
+        }
+
+        // ===== 批量归类：把第一单元/第二单元/第一课/第二课统一移入某个大板块 =====
+        function renderAssignModulesPane() {
+            const disc = getEditingDiscipline();
+            const targetSel = document.getElementById("assignTargetSubjectSelect");
+            const listEl = document.getElementById("assignModulesList");
+            if (!targetSel || !listEl) return;
+
+            const subjects = Array.from(getSubjectListForDiscipline(disc).keys());
+            const prevTarget = targetSel.value;
+            targetSel.innerHTML = subjects.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+            if (prevTarget && subjects.includes(prevTarget)) targetSel.value = prevTarget;
+
+            const modMap = new Map();
+            fullPoliticalKnowledgeBase.forEach(item => {
+                if (item.discipline !== disc) return;
+                const mod = (item.module || "未分类").trim();
+                const subj = (item.subject || "未分类").trim();
+                if (!modMap.has(mod)) {
+                    modMap.set(mod, { count: 0, subjects: new Set() });
+                }
+                const entry = modMap.get(mod);
+                entry.count += 1;
+                entry.subjects.add(subj);
+            });
+
+            if (modMap.size === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-400">当前「${escapeHTML(disc)}」学科下暂无单元/课次可归类。</div>`;
+                return;
+            }
+
+            listEl.innerHTML = Array.from(modMap.entries()).map(([mod, info]) => {
+                const subjText = Array.from(info.subjects).join(" / ");
+                return `
+                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                        <input type="checkbox" class="assign-mod-check mt-0.5 rounded text-sky-600" value="${escapeHTML(mod)}">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-semibold text-slate-800 dark:text-slate-100 leading-snug">${escapeHTML(mod)}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">当前板块：<span class="text-sky-600 dark:text-sky-400 font-medium">${escapeHTML(subjText)}</span> · ${info.count} 条考点</div>
+                        </div>
+                    </label>
+                `;
+            }).join("");
+        }
+
+        function toggleAllAssignModules(checked) {
+            document.querySelectorAll(".assign-mod-check").forEach(cb => {
+                cb.checked = !!checked;
+            });
+        }
+
+        function applyBatchAssignModules() {
+            const disc = getEditingDiscipline();
+            const targetSel = document.getElementById("assignTargetSubjectSelect");
+            const targetSubj = targetSel ? targetSel.value.trim() : "";
+            if (!targetSubj) return;
+
+            const checkedMods = new Set(
+                Array.from(document.querySelectorAll(".assign-mod-check:checked")).map(cb => cb.value)
+            );
+            if (checkedMods.size === 0) {
+                window.alert("请先勾选至少一个要归类的单元或课次。");
+                return;
+            }
+
+            let movedCount = 0;
+            fullPoliticalKnowledgeBase.forEach(item => {
+                if (item.discipline === disc && checkedMods.has((item.module || "未分类").trim())) {
+                    item.subject = targetSubj;
+                    movedCount += 1;
+                }
+            });
+
+            saveAllDataLocal();
+            if (typeof updateAddSubjectOptions === "function") updateAddSubjectOptions();
+            renderSubModuleBar();
+            handleSearch();
+            renderAssignModulesPane();
+            window.alert(`已将 ${checkedMods.size} 个单元/课次（共 ${movedCount} 条考点）统一移入「${targetSubj}」！`);
         }
 
         function confirmSafeDelete(label, onConfirm) {
@@ -14174,16 +14309,56 @@ let fullAnsweringTipsBase = [
             setTimeout(hideLexiconSplash, 1600);
         })();
     </script>
-    <!-- ==================== 目录管理弹窗（新增/拆分/合并/删减） ==================== -->
-    <div id="catalogManagerModal" onclick="closeCatalogManagerModal()" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-3 md:p-6 z-50">
-        <div onclick="event.stopPropagation()" class="w-full max-w-md max-h-[82vh] bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden animate-pop">
-            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between shrink-0">
-                <span class="text-sm font-bold text-slate-900 dark:text-white">🗂️ 目录管理（<span id="catalogMgrDiscLabel">政治</span>）</span>
-                <button type="button" onclick="closeCatalogManagerModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+    <!-- ==================== 书本/大板块与单元归类管理弹窗（v3.6） ==================== -->
+    <div id="subjectManagerModal" onclick="closeSubjectManagerModal()" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-3 md:p-6 z-50">
+        <div onclick="event.stopPropagation()" class="w-full max-w-lg max-h-[86vh] bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden animate-pop">
+            <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between shrink-0">
+                <span class="text-sm font-bold text-slate-900 dark:text-white">🗂️ 管理书本/大板块（<span id="subjectMgrDiscLabel">地理</span>）</span>
+                <button type="button" onclick="closeSubjectManagerModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
             </div>
-            <div id="catalogMgrList" class="p-4 overflow-y-auto flex-1 space-y-2 text-xs"></div>
+
+            <!-- 顶部模式切换 -->
+            <div class="px-4 pt-3 pb-2 border-b border-slate-100 dark:border-slate-700/70 shrink-0">
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl text-xs font-semibold">
+                    <button type="button" id="subjTabBtn-books" onclick="switchSubjectMgrTab('books')" class="py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">📚 大板块（增/改/删）</button>
+                    <button type="button" id="subjTabBtn-assign" onclick="switchSubjectMgrTab('assign')" class="py-1.5 rounded-lg text-slate-500 dark:text-slate-400">📦 批量归类单元/课次</button>
+                </div>
+            </div>
+
+            <!-- 视图 A：大板块管理（必修一、必修二等） -->
+            <div id="subjectMgrBooksPane" class="flex-1 flex flex-col min-h-0">
+                <div class="px-4 pt-3 pb-2 flex gap-2 shrink-0">
+                    <input type="text" id="subjectMgrAddInput" placeholder="输入新大板块名（如：必修三、纲要下）" class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                    <button type="button" onclick="addSubjectFromManager()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold whitespace-nowrap">＋ 加入</button>
+                </div>
+                <div id="subjectMgrList" class="p-4 pt-2 overflow-y-auto flex-1 space-y-2 text-xs"></div>
+            </div>
+
+            <!-- 视图 B：多选单元/课次统一归入某个大板块 -->
+            <div id="subjectMgrAssignPane" class="hidden flex-1 flex flex-col min-h-0">
+                <div class="px-4 pt-3 pb-2 space-y-2 shrink-0 border-b border-slate-100 dark:border-slate-700/70">
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="text-slate-500 shrink-0">移入目标板块：</span>
+                        <select id="assignTargetSubjectSelect" class="flex-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold"></select>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>勾选下方任意单元/课次，一键归入上方板块：</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="toggleAllAssignModules(true)" class="text-sky-600 dark:text-sky-400 font-semibold">全选</button>
+                            <button type="button" onclick="toggleAllAssignModules(false)" class="text-slate-400 font-semibold">清空</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="assignModulesList" class="p-4 overflow-y-auto flex-1 space-y-1.5 text-xs"></div>
+                <div class="px-4 py-2.5 bg-sky-50/70 dark:bg-sky-950/30 border-t border-sky-100 dark:border-sky-900/50 shrink-0">
+                    <button type="button" onclick="applyBatchAssignModules()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold">
+                        ✓ 一键将所选单元/课次移入目标板块
+                    </button>
+                </div>
+            </div>
+
             <div class="px-5 py-3 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-700 flex justify-end shrink-0">
-                <button type="button" onclick="closeCatalogManagerModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold">完成</button>
+                <button type="button" onclick="closeSubjectManagerModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold">完成</button>
             </div>
         </div>
     </div>
