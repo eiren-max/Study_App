@@ -408,7 +408,12 @@
                 <button onclick="selectDiscipline('地理')" id="disc-geo" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">🌍 地理</button>
             </div>
 
-            <div id="subModuleBar" class="flex space-x-2 overflow-x-auto pb-1 text-xs no-scrollbar"></div>
+            <div class="flex items-center gap-1.5">
+                <div id="subModuleBar" class="flex-1 flex space-x-2 overflow-x-auto pb-1 text-xs no-scrollbar"></div>
+                <button type="button" onclick="openCatalogManagerModal()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold" title="管理目录：新增、拆分、合并、删减">
+                    🗂️ 目录
+                </button>
+            </div>
 
             <div class="flex gap-2">
                 <div class="relative flex-1">
@@ -13806,6 +13811,9 @@ let fullAnsweringTipsBase = [
             }
         }
 
+        let pdfPageObserver = null;
+        let pdfReRenderTimer = null;
+
         async function renderAllPdfPages(pdfDoc) {
             const seq = ++pdfRenderSeq;
             const wrapper = document.getElementById("pdfPagesWrapper");
@@ -13813,43 +13821,88 @@ let fullAnsweringTipsBase = [
             const hint = document.getElementById("pdfLoadingHint");
             if (!wrapper || !scrollArea) return;
 
+            if (pdfPageObserver) {
+                pdfPageObserver.disconnect();
+                pdfPageObserver = null;
+            }
+
             const containerW = Math.max(280, scrollArea.clientWidth - 24);
             pdfBasePageWidth = containerW;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+            const cssW = Math.round(containerW * currentPdfZoom);
 
             wrapper.innerHTML = "";
-            wrapper.style.width = `${Math.round(containerW * currentPdfZoom)}px`;
+            wrapper.style.width = `${cssW}px`;
             if (hint) hint.classList.add("hidden");
 
+            const firstPage = await pdfDoc.getPage(1);
+            const firstVp = firstPage.getViewport({ scale: 1 });
+            const estHeight = Math.round(cssW * (firstVp.height / firstVp.width));
+
+            const slots = [];
             for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-                if (seq !== pdfRenderSeq) return;
+                const pageCard = document.createElement("div");
+                pageCard.className = "relative bg-white rounded-lg shadow-lg overflow-hidden";
+                pageCard.style.width = `${cssW}px`;
+                pageCard.style.minHeight = `${estHeight}px`;
+                pageCard.dataset.pageNum = String(pageNum);
+                pageCard.dataset.rendered = "0";
+
+                const badge = document.createElement("div");
+                badge.className = "absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/75 text-white text-[10px] font-mono pointer-events-none z-10";
+                badge.textContent = `${pageNum} / ${pdfDoc.numPages}`;
+                pageCard.appendChild(badge);
+                wrapper.appendChild(pageCard);
+                slots.push(pageCard);
+            }
+
+            async function paintSlot(pageCard) {
+                if (seq !== pdfRenderSeq || pageCard.dataset.rendered === "1") return;
+                pageCard.dataset.rendered = "1";
+                const pageNum = Number(pageCard.dataset.pageNum);
                 const page = await pdfDoc.getPage(pageNum);
+                if (seq !== pdfRenderSeq) return;
+
                 const unscaledViewport = page.getViewport({ scale: 1 });
                 const fitScale = (containerW / unscaledViewport.width) * currentPdfZoom;
                 const viewport = page.getViewport({ scale: fitScale * dpr });
 
-                const pageCard = document.createElement("div");
-                pageCard.className = "relative bg-white rounded-lg shadow-lg overflow-hidden";
-
                 const canvas = document.createElement("canvas");
                 canvas.width = Math.floor(viewport.width);
                 canvas.height = Math.floor(viewport.height);
-                const cssW = Math.round(containerW * currentPdfZoom);
                 canvas.style.width = `${cssW}px`;
                 canvas.style.height = "auto";
                 canvas.style.display = "block";
 
-                const badge = document.createElement("div");
-                badge.className = "absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/75 text-white text-[10px] font-mono pointer-events-none";
-                badge.textContent = `${pageNum} / ${pdfDoc.numPages}`;
-
-                pageCard.appendChild(canvas);
-                pageCard.appendChild(badge);
-                wrapper.appendChild(pageCard);
-
-                const ctx = canvas.getContext("2d");
+                pageCard.insertBefore(canvas, pageCard.firstChild);
+                pageCard.style.minHeight = "0px";
+                const ctx = canvas.getContext("2d", { alpha: false });
                 await page.render({ canvasContext: ctx, viewport }).promise;
             }
+
+            if ("IntersectionObserver" in window) {
+                pdfPageObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            paintSlot(entry.target);
+                        }
+                    });
+                }, { root: scrollArea, rootMargin: "400px 0px" });
+                slots.forEach(el => pdfPageObserver.observe(el));
+            } else {
+                for (const el of slots.slice(0, 5)) {
+                    await paintSlot(el);
+                }
+            }
+        }
+
+        function schedulePdfHighResRerender() {
+            if (pdfReRenderTimer) clearTimeout(pdfReRenderTimer);
+            pdfReRenderTimer = setTimeout(async () => {
+                if (currentPdfDoc) {
+                    await renderAllPdfPages(currentPdfDoc);
+                }
+            }, 220);
         }
 
         async function openSinglePdfItem(filteredIdx) {
@@ -13940,19 +13993,80 @@ let fullAnsweringTipsBase = [
                     }
                 }, { passive: false });
 
-                area.addEventListener("touchend", async (e) => {
+                area.addEventListener("touchend", (e) => {
                     if (pinchActive && e.touches.length < 2) {
                         pinchActive = false;
-                        if (currentPdfDoc) {
-                            await renderAllPdfPages(currentPdfDoc);
-                        }
+                        schedulePdfHighResRerender();
                     }
                 }, { passive: true });
             });
         })();
 
 
-        // ==================== v3.6 目录拆分与合并 + 删减安全确认 ====================
+        // ==================== v3.6 目录管理（拆分 / 合并 / 删减 + 安全确认） ====================
+        function getActiveCatalogDiscipline() {
+            return (typeof currentDiscipline !== "undefined" && currentDiscipline !== "all") ? currentDiscipline : "政治";
+        }
+
+        function openCatalogManagerModal() {
+            const modal = document.getElementById("catalogManagerModal");
+            if (!modal) return;
+            renderCatalogManagerList();
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeCatalogManagerModal() {
+            const modal = document.getElementById("catalogManagerModal");
+            if (!modal) return;
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function renderCatalogManagerList() {
+            const disc = getActiveCatalogDiscipline();
+            const labelEl = document.getElementById("catalogMgrDiscLabel");
+            const listEl = document.getElementById("catalogMgrList");
+            if (labelEl) labelEl.textContent = disc;
+            if (!listEl) return;
+
+            const counts = new Map();
+            fullPoliticalKnowledgeBase.forEach(item => {
+                if (item.discipline !== disc) return;
+                const mod = item.module || "未分类";
+                counts.set(mod, (counts.get(mod) || 0) + 1);
+            });
+
+            if (counts.size === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-400">当前「${escapeHTML(disc)}」学科下暂无目录。</div>`;
+                return;
+            }
+
+            listEl.innerHTML = Array.from(counts.entries()).map(([mod, cnt]) => {
+                const safeMod = mod.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(mod)}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">共 ${cnt} 条考点</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="promptRenameOrSplitCatalog('${safeMod}')" class="px-2 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 text-[11px] font-semibold">改名</button>
+                            <button type="button" onclick="deleteModuleCatalog('${disc}', '${safeMod}')" class="px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">删除</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function promptRenameOrSplitCatalog(oldMod) {
+            const disc = getActiveCatalogDiscipline();
+            const nextMod = window.prompt(`请输入「${oldMod}」的新目录名称（改名/合并到已有名称）：`, oldMod);
+            if (!nextMod || !nextMod.trim() || nextMod.trim() === oldMod) return;
+            splitModuleCatalog(disc, oldMod, nextMod.trim());
+            renderCatalogManagerList();
+        }
+
         function splitModuleCatalog(discipline, moduleName, newModuleName) {
             if (!moduleName || !newModuleName) return;
             fullPoliticalKnowledgeBase.forEach(item => {
@@ -13967,14 +14081,38 @@ let fullAnsweringTipsBase = [
 
         function mergeModuleCatalog(discipline, sourceModule, targetModule) {
             if (!sourceModule || !targetModule || sourceModule === targetModule) return;
-            fullPoliticalKnowledgeBase.forEach(item => {
-                if (item.discipline === discipline && item.module === sourceModule) {
-                    item.module = targetModule;
+            splitModuleCatalog(discipline, sourceModule, targetModule);
+        }
+
+        // 目录删减：默认迁回「未分类」（防止误删丢考点），同时提供“连同考点一起删除”的二次确认
+        function deleteModuleCatalog(discipline, moduleName) {
+            const affected = fullPoliticalKnowledgeBase.filter(
+                item => item.discipline === discipline && item.module === moduleName
+            );
+            if (affected.length === 0) return;
+
+            confirmSafeDelete(`目录「${moduleName}」（含 ${affected.length} 条考点）`, () => {
+                const alsoDeleteItems = window.confirm(
+                    `是否连同该目录下的 ${affected.length} 条考点一起彻底删除？\n\n• 点「确定」：彻底删除这 ${affected.length} 条考点\n• 点「取消」：仅移除目录，将考点安全迁入「未分类」`
+                );
+                if (alsoDeleteItems) {
+                    fullPoliticalKnowledgeBase = fullPoliticalKnowledgeBase.filter(
+                        item => !(item.discipline === discipline && item.module === moduleName)
+                    );
+                } else {
+                    affected.forEach(item => {
+                        item.module = "未分类";
+                    });
                 }
+                if (typeof currentModule !== "undefined" && currentModule === moduleName) {
+                    currentModule = "all";
+                }
+                saveAllDataLocal();
+                renderSubModuleBar();
+                handleSearch();
+                renderCatalogManagerList();
+                if (typeof updateTotalCount === "function") updateTotalCount();
             });
-            saveAllDataLocal();
-            renderSubModuleBar();
-            handleSearch();
         }
 
         function confirmSafeDelete(label, onConfirm) {
@@ -14036,5 +14174,19 @@ let fullAnsweringTipsBase = [
             setTimeout(hideLexiconSplash, 1600);
         })();
     </script>
+    <!-- ==================== 目录管理弹窗（新增/拆分/合并/删减） ==================== -->
+    <div id="catalogManagerModal" onclick="closeCatalogManagerModal()" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-3 md:p-6 z-50">
+        <div onclick="event.stopPropagation()" class="w-full max-w-md max-h-[82vh] bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden animate-pop">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between shrink-0">
+                <span class="text-sm font-bold text-slate-900 dark:text-white">🗂️ 目录管理（<span id="catalogMgrDiscLabel">政治</span>）</span>
+                <button type="button" onclick="closeCatalogManagerModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+            <div id="catalogMgrList" class="p-4 overflow-y-auto flex-1 space-y-2 text-xs"></div>
+            <div class="px-5 py-3 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-700 flex justify-end shrink-0">
+                <button type="button" onclick="closeCatalogManagerModal()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold">完成</button>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
