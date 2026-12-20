@@ -101,7 +101,7 @@ html body {
   font-size: 14px !important;
   font-weight: 600;
 }
-#maskToggleSearch { background: var(--card) !important; border-color: var(--line) !important; color: var(--ink-2) !important; }
+#maskToggleSearch:not(.bg-blue-600) { background: var(--card) !important; border-color: var(--line) !important; color: var(--ink-2) !important; }
 
 #searchTip { font-size: 12.5px; color: var(--mute); padding: 2px 4px; }
 
@@ -126,7 +126,6 @@ html body {
   box-shadow: var(--shadow-card);
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
   content-visibility: auto;
   contain-intrinsic-size: auto 260px;
 }
@@ -144,7 +143,6 @@ html body {
 .kc[data-d="政治"] { --kc-accent: #e11d48; }
 .kc[data-d="历史"] { --kc-accent: #d97706; }
 .kc[data-d="地理"] { --kc-accent: #0d9488; }
-.kc:active { transform: scale(0.992); }
 
 .kc-meta {
   display: flex;
@@ -186,6 +184,15 @@ html body {
   color: #b45309;
   background: rgba(245, 158, 11, 0.16);
   border-color: rgba(245, 158, 11, 0.4);
+}
+html.dark .kc-chip {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.22);
+}
+html.dark .kc-star.is-on {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.24);
+  border-color: rgba(251, 191, 36, 0.45);
 }
 
 .kc-title {
@@ -248,5 +255,5 @@ html.dark .kc-tag { color: #aab3c2; }
   .kc { padding: 22px 24px 16px 28px; }
   .kc-title { font-size: 20px; }
   .kc-answer { font-size: 16.5px; }
-  .kc:hover { box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 18px 36px -16px rgba(16, 24, 40, 0.22); transform: translateY(-1px); }
+  .kc:hover { box-shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 18px 36px -16px rgba(16, 24, 40, 0.22); }
 }
