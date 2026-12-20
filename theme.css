@@ -232,6 +232,7 @@ html.dark #disc-geo:not(.text-white) {
 
 .kc {
   --kc-accent: #64748b;
+  flex-shrink: 0;
   position: relative;
   background: var(--card);
   border: 1px solid var(--line);
@@ -615,6 +616,7 @@ html.dark .kc-tag { color: #94a3b8; }
 
 /* ---------- 分批加载更多按钮 ---------- */
 .kc-load-more {
+  flex-shrink: 0;
   width: 100%;
   padding: 13px 16px;
   border-radius: 16px;
