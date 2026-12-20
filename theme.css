@@ -402,11 +402,19 @@ html.dark .kc-tag { color: #94a3b8; }
     gap: 8px !important;
   }
 
-  .split-layout {
+  .split-layout:not(.hidden) {
     display: grid;
     grid-template-columns: minmax(370px, 42%) minmax(0, 58%);
     gap: 22px;
     align-items: start;
+  }
+  .split-layout.hidden {
+    display: none !important;
+  }
+  #panel-tips, #panel-correct, #panel-favorites, #panel-history, #panel-add {
+    max-width: 840px;
+    margin-left: auto;
+    margin-right: auto;
   }
   .split-left .kc-list {
     max-height: calc(100vh - 300px) !important;
