@@ -10,8 +10,8 @@
   --line: rgba(15, 23, 42, 0.08);
   --line-strong: rgba(15, 23, 42, 0.14);
   --page: #edf1f7;
-  --shell: rgba(248, 250, 252, 0.92);
-  --card: rgba(255, 255, 255, 0.92);
+  --shell: #f8fafc;
+  --card: #ffffff;
   --card-inner: #f1f5f9;
   --chip: #edf1f7;
   --glass: rgba(255, 255, 255, 0.72);
@@ -26,8 +26,8 @@ html.dark {
   --line: rgba(255, 255, 255, 0.09);
   --line-strong: rgba(255, 255, 255, 0.15);
   --page: #07090f;
-  --shell: rgba(13, 17, 26, 0.88);
-  --card: rgba(21, 26, 38, 0.84);
+  --shell: #0e131e;
+  --card: #161b28;
   --card-inner: rgba(30, 36, 51, 0.68);
   --chip: rgba(255, 255, 255, 0.07);
   --glass: rgba(255, 255, 255, 0.06);
@@ -55,8 +55,6 @@ html body {
   border: 1px solid var(--line) !important;
   border-radius: 28px !important;
   box-shadow: 0 32px 68px -32px rgba(0, 0, 0, 0.45) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 /* ---------- 顶部圆形玻璃图标按钮 ---------- */
@@ -66,8 +64,6 @@ html body {
   border-radius: 9999px !important;
   background: var(--glass) !important;
   border: 1px solid var(--line-strong) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 html.dark #top-fav-btn {
@@ -137,7 +133,6 @@ html.dark .app-ver-pill {
   font-weight: 600 !important;
   border: 1px solid var(--line) !important;
   background: var(--glass);
-  backdrop-filter: blur(10px);
 }
 html.dark #disc-pol:not(.text-white) {
   background: rgba(225, 29, 72, 0.14);
@@ -245,8 +240,6 @@ html.dark #disc-geo:not(.text-white) {
   box-shadow: var(--shadow-card);
   cursor: pointer;
   overflow: hidden;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   content-visibility: auto;
   contain-intrinsic-size: auto 240px;
 }
@@ -458,8 +451,6 @@ html.dark .kc-tag { color: #94a3b8; }
     border-radius: 24px;
     padding: 24px 26px 18px;
     box-shadow: var(--shadow-card);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
     overflow: hidden;
   }
   .split-right[data-d="政治"] { --dp-accent: #f43f5e; }
