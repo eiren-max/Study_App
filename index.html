@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-title" content="Lexicon">
     <title>高中政史地三科全量背诵与智能纠错助手（v3.7）</title>
     <link rel="stylesheet" href="./style.css?v=3.7">
-    <link rel="stylesheet" href="./theme.css?v=3.7.1">
+    <link rel="stylesheet" href="./theme.css?v=3.7.2">
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-tap-highlight-color: transparent; }
         @keyframes popIn {
@@ -1243,6 +1243,9 @@ let fullAnsweringTipsBase = [];
         let currentRenderedTipsList = [];
         let desktopSelectedId = null;
         let desktopDetailReveal = true;
+        const SEARCH_PAGE_SIZE = 40;
+        let searchRenderLimit = SEARCH_PAGE_SIZE;
+        let lastSearchHighlightTokens = [];
 
         // ==================== 目录配置（以后加新书本，只改这里） ====================
         // 题库里出现的新大目录会自动出现在各个筛选框里，这里只负责“顺序”和“好看的名字”
@@ -1427,7 +1430,10 @@ let fullAnsweringTipsBase = [];
             });
 
             const targetPanel = document.getElementById(`panel-${tab}`);
-            if (targetPanel) { targetPanel.classList.remove('hidden'); uiPanelEnter(targetPanel); }
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+                if (tab !== 'search') uiPanelEnter(targetPanel);
+            }
 
             const activeMainTab = document.getElementById(`tab-${tab}`);
             if (activeMainTab) {
@@ -2443,6 +2449,31 @@ let fullAnsweringTipsBase = [];
             `;
         }
 
+        function renderSearchResultsPage(reset = true) {
+            const container = document.getElementById('searchResults');
+            if (!container) return;
+            const total = currentRenderedList.length;
+            const visible = currentRenderedList.slice(0, searchRenderLimit);
+            const remain = total - visible.length;
+            const moreBtn = remain > 0
+                ? `<button type="button" onclick="loadMoreSearchResults()" class="kc-load-more">展开更多考点（还有 ${remain} 条）</button>`
+                : '';
+            if (reset) {
+                container.innerHTML = visible.map(item => buildCardHTML(item, lastSearchHighlightTokens)).join('') + moreBtn;
+            } else {
+                const oldBtn = container.querySelector('.kc-load-more');
+                if (oldBtn) oldBtn.remove();
+                const startIdx = Math.max(0, searchRenderLimit - SEARCH_PAGE_SIZE);
+                const chunk = currentRenderedList.slice(startIdx, searchRenderLimit);
+                container.insertAdjacentHTML('beforeend', chunk.map(item => buildCardHTML(item, lastSearchHighlightTokens)).join('') + moreBtn);
+            }
+        }
+
+        function loadMoreSearchResults() {
+            searchRenderLimit += SEARCH_PAGE_SIZE;
+            renderSearchResultsPage(false);
+        }
+
         function handleSearch() {
             const inputEl = document.getElementById('searchInput');
             const exactQuery = inputEl.value.trim();
@@ -2547,7 +2578,9 @@ let fullAnsweringTipsBase = [];
             if (filtered.length > 0 && !filtered.some(i => String(i.id) === String(desktopSelectedId))) {
                 desktopSelectedId = filtered[0].id;
             }
-            container.innerHTML = filtered.map(item => buildCardHTML(item, highlightTokens)).join('');
+            searchRenderLimit = SEARCH_PAGE_SIZE;
+            lastSearchHighlightTokens = highlightTokens;
+            renderSearchResultsPage(true);
             uiStaggerOnce('search', container);
             renderDesktopDetailPane();
         }
@@ -4440,11 +4473,7 @@ let fullAnsweringTipsBase = [];
                     splash.classList.add('splash-hidden');
                 }
                 var app = document.getElementById('appMainContainer');
-                if (app) {
-                    app.classList.remove('app-enter');
-                    void app.offsetWidth;
-                    app.classList.add('app-enter');
-                }
+                if (app) { app.classList.remove('app-enter'); }
             }
             function ready() {
                 requestAnimationFrame(function() {

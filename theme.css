@@ -240,8 +240,6 @@ html.dark #disc-geo:not(.text-white) {
   box-shadow: var(--shadow-card);
   cursor: pointer;
   overflow: hidden;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 240px;
 }
 .kc::before {
   content: "";
@@ -252,7 +250,6 @@ html.dark #disc-geo:not(.text-white) {
   width: 4px;
   border-radius: 0 4px 4px 0;
   background: var(--kc-accent);
-  box-shadow: 0 0 10px var(--kc-accent);
   opacity: 0.92;
 }
 .kc[data-d="政治"] { --kc-accent: #f43f5e; }
@@ -614,4 +611,22 @@ html.dark .kc-tag { color: #94a3b8; }
     color: var(--mute);
     padding: 0 4px;
   }
+}
+
+/* ---------- 分批加载更多按钮 ---------- */
+.kc-load-more {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.kc-load-more:hover {
+  color: var(--ink);
+  border-color: rgba(56, 189, 248, 0.5);
 }
