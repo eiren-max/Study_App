@@ -10,6 +10,7 @@
     <meta name="apple-mobile-web-app-title" content="Lexicon">
     <title>高中政史地三科全量背诵与智能纠错助手（v3.6）</title>
     <link rel="stylesheet" href="./style.css?v=1">
+    <link rel="stylesheet" href="./theme.css?v=1">
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-tap-highlight-color: transparent; }
         @keyframes popIn {
@@ -388,11 +389,11 @@
         <!-- 标题区 -->
         <div class="mb-4">
             <h1 class="text-lg md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2 flex-wrap"><span>📚 高中政史地全量背诵与纠错助手</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300">v3.5 Ultra</span></h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">动态读取云端 <code>knowledge.json</code>（共 <span id="totalCountBadge" class="font-semibold text-blue-600 dark:text-blue-400">559</span> 条）与三科技巧，支持自动去重推送与 PDF 全屏背书。</p>
+            <p class="app-sub text-xs text-slate-500 dark:text-slate-400 mt-1">动态读取云端 <code>knowledge.json</code>（共 <span id="totalCountBadge" class="font-semibold text-blue-600 dark:text-blue-400">559</span> 条）与三科技巧，支持自动去重推送与 PDF 全屏背书。</p>
         </div>
 
         <!-- 主导航栏（4格：搜索背诵 / 默写批改 / 答题技巧 / 背书PDF） -->
-        <div class="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl mb-4 text-center text-[11px] md:text-xs">
+        <div class="seg grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl mb-4 text-center text-[11px] md:text-xs">
             <button id="tab-search" onclick="switchTab('search')" class="py-2 px-1 font-medium rounded-lg bg-white dark:bg-slate-600 text-slate-900 dark:text-white shadow-sm transition-all whitespace-nowrap">🔍 搜索背诵</button>
             <button id="tab-correct" onclick="switchTab('correct')" class="py-2 px-1 font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all whitespace-nowrap">✍️ 默写批改</button>
             <button id="tab-tips" onclick="switchTab('tips')" class="py-2 px-1 font-medium rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all whitespace-nowrap">💡 答题技巧</button>
@@ -401,7 +402,7 @@
 
         <!-- ==================== 1. 搜索背诵面板 ==================== -->
         <div id="panel-search" class="space-y-3">
-            <div class="grid grid-cols-4 gap-1.5 bg-slate-100/80 dark:bg-slate-900/60 p-1 rounded-xl text-xs font-semibold">
+            <div class="seg grid grid-cols-4 gap-1.5 bg-slate-100/80 dark:bg-slate-900/60 p-1 rounded-xl text-xs font-semibold">
                 <button onclick="selectDiscipline('all')" id="disc-all" class="py-1.5 rounded-lg bg-blue-600 text-white transition-all">🌐 全部</button>
                 <button onclick="selectDiscipline('政治')" id="disc-pol" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">📕 政治</button>
                 <button onclick="selectDiscipline('历史')" id="disc-hist" class="py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition-all">📜 历史</button>
@@ -412,7 +413,7 @@
 
             <div class="flex gap-2">
                 <div class="relative flex-1">
-                    <input type="text" id="searchInput" placeholder="智能跳词关联搜索（如：原始社会矛盾、洋流作用）..." 
+                    <input type="text" id="searchInput" placeholder="搜索考点或关键词" 
                         class="w-full pl-3.5 pr-8 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm transition-all"
                         oninput="handleSearch()">
                     <button id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">✕</button>
@@ -435,7 +436,7 @@
                 <span id="searchCountInfo"></span>
             </div>
 
-            <div id="searchResults" class="space-y-3 max-h-[54vh] md:max-h-[60vh] overflow-y-auto pr-1"></div>
+            <div id="searchResults" class="kc-list"></div>
         </div>
 
         <!-- ==================== 2. 三科答题技巧独立栏目 ==================== -->
@@ -2206,41 +2207,31 @@ let fullAnsweringTipsBase = [];
             const displayTitle = highlightTokens.length > 0 ? highlightMatches(item.title, highlightTokens) : escapeHTML(item.title);
             const displayAnswer = highlightTokens.length > 0 ? highlightMatches(item.standardAnswer, highlightTokens) : escapeHTML(item.standardAnswer);
 
+            const kwHtml = (item.keywords || []).map(kw => `<span class="kc-tag">#${escapeHTML(kw)}</span>`).join('');
+            const catChip = (item.starred && item.category) ? `<span class="kc-chip">🏷️ ${escapeHTML(item.category)}</span>` : '';
+
             return `
-            <div onclick="openBigCard(${item.id}, false)" class="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 rounded-2xl space-y-2 cursor-pointer transition-all">
-                <div class="flex items-center justify-between gap-1.5">
-                    <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                        <span class="text-[11px] font-semibold px-2 py-0.5 ${badgeStyle} rounded-full truncate max-w-[190px]">${escapeHTML(itemDisc)} &bull; ${escapeHTML(item.module || item.subject)}</span>
-                        ${item.starred && item.category ? `<span class="text-[10px] font-medium px-2 py-0.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 rounded-full border border-amber-300/50 dark:border-amber-700/50">🏷️ ${escapeHTML(item.category)}</span>` : ''}
+            <div onclick="openBigCard(${item.id}, false)" class="kc" data-d="${escapeHTML(itemDisc)}">
+                <div class="kc-meta">
+                    <span class="kc-meta-text">${escapeHTML(itemDisc)} · ${escapeHTML(item.module || item.subject)}</span>
+                    ${catChip}
+                    <button onclick="event.stopPropagation(); openBigCard(${item.id}, true)" class="kc-star${item.starred ? ' is-on' : ''}" title="收藏与星级设置">${favBtnText}</button>
+                </div>
+                <h3 class="kc-title">${displayTitle}</h3>
+                ${maskMode
+                    ? `<div class="kc-mask">🙈 答案已隐藏（点击卡片打开大图背诵）</div>`
+                    : `<p class="kc-answer">${displayAnswer}</p>`}
+                <div class="kc-foot">
+                    <div class="kc-tags">${kwHtml}</div>
+                    <div class="kc-tools">
+                        <button onclick="event.stopPropagation(); editKnowledge(${item.id})" title="编辑">✏️</button>
+                        <button onclick="event.stopPropagation(); deleteKnowledge(${item.id})" title="删除">🗑️</button>
                     </div>
-                    <div class="flex items-center space-x-1.5 shrink-0">
-                        <button onclick="event.stopPropagation(); openBigCard(${item.id}, true)" class="text-[11px] px-2 py-0.5 rounded-lg border transition-colors ${favBtnStyle}" title="收藏与星级设置">
-                            ${favBtnText}
-                        </button>
-                        <button onclick="event.stopPropagation(); editKnowledge(${item.id})" class="text-[11px] text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 font-medium px-1.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors">✏️</button>
-                        <button onclick="event.stopPropagation(); deleteKnowledge(${item.id})" class="text-[11px] text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-1 py-0.5 transition-colors" title="删除">🗑️</button>
-                    </div>
-                </div>
-
-                <div class="flex items-start justify-between gap-2">
-                    <h3 class="font-bold text-slate-900 dark:text-white text-sm md:text-base leading-snug">${displayTitle}</h3>
-                    <span class="text-[11px] text-blue-500 dark:text-blue-400 font-medium shrink-0 mt-0.5">大图 ↗</span>
-                </div>
-
-                ${maskMode ? `
-                <div class="p-2.5 bg-slate-100/80 dark:bg-slate-800/80 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-center text-xs text-slate-400">
-                    🙈 答案已隐藏（点击卡片打开大图背诵）
-                </div>
-                ` : `
-                <p class="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line line-clamp-3">${displayAnswer}</p>
-                `}
-
-                <div class="flex flex-wrap gap-1 pt-0.5">
-                    ${(item.keywords || []).map(kw => `<span class="text-[10px] bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded">#${escapeHTML(kw)}</span>`).join('')}
                 </div>
             </div>
             `;
         }
+
 
         // ==================== 搜索与智能多词评分排序 ====================
         function selectDiscipline(disc) {
