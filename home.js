@@ -5,9 +5,11 @@ const css=`:root{--ink:#1b2440;--paper:#f3f4f7;--card:#fff;--line:#d9dce5;--red:
 body{background:var(--paper)!important}
 .app-brand h1{font-family:"Songti SC",STSong,serif;font-size:28px!important;color:var(--ink)!important}
 .app-brand p{font-size:13px!important}
-#homeHandout{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:6px 14px 14px 6px;padding:16px}
-#homeHandout b{display:block;font:700 20px "Songti SC",STSong,serif}
-#homeHandout span{font-size:13px;opacity:.7}
+#homeBooks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.book{min-width:0;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:6px 14px 14px 6px;padding:14px 12px}
+.book.his{border-left-color:#a86b12}
+.book b{display:block;font:700 20px "Songti SC",STSong,serif}
+.book span{display:block;font-size:13px;opacity:.7}
 #searchInput{min-height:46px;font-size:16px!important}
 @media (max-width:767px){
  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
@@ -23,7 +25,7 @@ const names={'tab-search':'搜索','tab-correct':'默写','tab-tips':'技巧','t
 for(const id in names){const b=document.getElementById(id);if(b)b.textContent=names[id]}
 const left=document.querySelector('#panel-search .split-left');
 if(left){
-  left.insertAdjacentHTML('afterbegin','<button id="homeHandout"><b>政治必修二 讲义</b><span>接着上次的位置背</span></button>');
-  document.getElementById('homeHandout').onclick=()=>{const b=document.getElementById('handoutOpen');if(b)b.click()};
+  left.insertAdjacentHTML('afterbegin','<div id="homeBooks"><button class="book" data-to="handoutOpen"><b>政治讲义</b><span>必修二</span></button><button class="book his" data-to="handoutOpenHis"><b>历史清单</b><span>纲要上 一至三单元</span></button></div>');
+  document.getElementById('homeBooks').onclick=e=>{const t=e.target.closest('.book'),x=t&&document.getElementById(t.dataset.to);if(x)x.click()};
 }
 })();

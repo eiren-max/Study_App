@@ -16,11 +16,11 @@ const css=`#bigCardModal{z-index:9700}#actionModal{z-index:9800}
 #handoutView.hide td.ans:not(.show){color:transparent;background:#e8e8e8;-webkit-user-select:none;user-select:none}
 #handoutHide[aria-pressed=true]{background:#111;color:#fff}
 #handoutBody h2{text-wrap:balance}
-[data-id]{cursor:pointer}[data-id]:active{background:#fff1a8}`;
+#handoutBody [data-id]{cursor:pointer;-webkit-tap-highlight-color:transparent}`;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 document.body.insertAdjacentHTML('beforeend','<div id="handoutView"><header><select id="handoutJump" aria-label="跳转"></select><button id="handoutHide" aria-pressed="false">遮住</button><button id="handoutClose">返回</button></header><div id="handoutBody"></div></div>');
 const view=document.getElementById('handoutView'),body=document.getElementById('handoutBody'),jump=document.getElementById('handoutJump');
-let doc=null,order=[];const shown=new Set(),POS='handout_pos';
+let doc=null,order=[],file='handout';const docs={},shown=new Set(),pos=()=>file+'_pos';
 const card=id=>knowledgeBase.find(i=>i.id===id);
 const esc=s=>escapeHTML(String(s));
 const tag=id=>id&&card(id)?` data-id="${id}" tabindex="0"`:'';
@@ -67,18 +67,22 @@ document.getElementById('handoutHide').onclick=e=>{
   const on=view.classList.toggle('hide');shown.clear();render();
   e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'显示':'遮住';
 };
-body.addEventListener('scroll',()=>{if(view.style.display==='flex')try{localStorage.setItem(POS,body.scrollTop)}catch(e){}},{passive:true});
+body.addEventListener('scroll',()=>{if(view.style.display==='flex')try{localStorage.setItem(pos(),body.scrollTop)}catch(e){}},{passive:true});
 jump.onchange=()=>document.getElementById(jump.value).scrollIntoView();
 document.getElementById('handoutClose').onclick=()=>view.style.display='none';
-async function show(){
+async function show(name){
+  if(name!==file){file=name;shown.clear()}
   try{
-    if(!doc){const r=await fetch('./handout.json',{cache:'no-cache'});if(!r.ok)throw 0;doc=await r.json()}
+    if(!docs[name]){const r=await fetch('./'+name+'.json',{cache:'no-cache'});if(!r.ok)throw 0;docs[name]=await r.json()}
+    doc=docs[name];
     view.style.display='flex';render();
-    try{body.scrollTop=Number(localStorage.getItem(POS))||0}catch(e){}
-  }catch(e){alert('讲义加载失败：请确认 handout.json 已上传')}
+    try{body.scrollTop=Number(localStorage.getItem(pos()))||0}catch(e){}
+  }catch(e){alert('讲义加载失败：请确认 '+name+'.json 已上传')}
 }
-document.getElementById('pdfListSection').insertAdjacentHTML('beforebegin','<button id="handoutOpen" style="margin:12px 16px 0;padding:14px;border-radius:12px;background:#fff;color:#111;font-weight:700">📘 政治必修二 讲义版（点格子弹卡片）</button>');
-document.getElementById('handoutOpen').onclick=show;
+const btn='flex:1;padding:14px 8px;border-radius:12px;background:#fff;color:#111;font-weight:700';
+document.getElementById('pdfListSection').insertAdjacentHTML('beforebegin',`<div style="display:flex;gap:10px;margin:12px 16px 0"><button id="handoutOpen" style="${btn}">📕 政治讲义</button><button id="handoutOpenHis" style="${btn}">📜 历史清单</button></div>`);
+document.getElementById('handoutOpen').onclick=()=>show('handout');
+document.getElementById('handoutOpenHis').onclick=()=>show('handout-history');
 /* 编辑时先退出背书页，否则编辑界面被挡住 */
 const edit=window.editKnowledge;
 window.editKnowledge=id=>{if(view.style.display==='flex'){view.style.display='none';closePdfReader()}edit(id)};
