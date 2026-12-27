@@ -59,5 +59,52 @@ function mark(){
 nav.addEventListener('click',e=>{if(e.target.id!=='tab-pdf'&&pdf.classList.contains('active'))closePdfReader();setTimeout(mark)});
 new MutationObserver(mark).observe(pdf,{attributes:true,attributeFilter:['class']});
 if(matchMedia('(max-width:767px)').matches)document.body.appendChild(nav);
+pdf.querySelector('button').textContent='← 返回';
 mark();
+})();
+
+/* 统一线条图标：把界面里的 emoji 换成 SVG（不动考点正文、讲义和打印内容） */
+(function(){
+const P={
+star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+cloud:'<path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 10a4 4 0 0 1-.5 8z"/>',
+print:'<path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/>',
+gear:'<path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18z"/>',
+book:'<path d="M5 19.5V5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0 0 4h12v-4"/>',
+open:'<path d="M12 6c-2-1.5-5-2-9-1v14c4-1 7-.5 9 1 2-1.5 5-2 9-1V5c-4-1-7-.5-9 1zv14"/>',
+scroll:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>',
+map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="M3 3l18 18M10 5.2Q11 5 12 5c6.500 0 10 7 10 7a17 17 0 0 1-3 3.800M6 6.500C3.500 8.500 2 12 2 12s3.500 7 10 7q2 0 3.800-.8"/>',
+pen:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+tag:'<path d="M3 12V4h8l10 10-7 7z"/><circle cx="7.5" cy="8.500" r="1"/>',
+bulb:'<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.8.800-1 1.500-1 2H9c0-.5-.2-1.200-1-2z"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'};
+const M={'⭐':'star','★':'star','☆':'star','🕒':'clock','☁':'cloud','🖨':'print','⚙':'gear','🌐':'globe','📕':'book','📖':'open','📚':'book','📜':'scroll','📄':'scroll','🌍':'map','👁':'eye','🙈':'eyeoff','✏':'pen','✍':'pen','📝':'pen','🗑':'trash','🏷':'tag','💡':'bulb','🔍':'search'};
+const re=new RegExp('('+Object.keys(M).join('|')+')\\uFE0F?','u');
+const skip='script,style,textarea,option,svg,#handoutBody,#printSheetContainer,.kc-title,.kc-answer,.dp-answer';
+document.head.insertAdjacentHTML('beforeend','<style>.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}.ic.fill{fill:currentColor}#pdfRepoListContainer>div:not([onclick]){display:none}@media (min-width:768px){#pdfReaderOverlay:has(#pdfFrameSection.hidden)>div:first-child{display:flex!important;justify-content:flex-start;background:none!important;border:0!important;padding:12px 16px}#pdfReaderOverlay:has(#pdfFrameSection.hidden)>div:first-child>:not(:first-child){display:none}#pdfReaderOverlay>div:first-child>button:first-child{background:var(--soft)!important;color:var(--ink)!important;border:0!important}}</style>');
+function swap(node){
+  if(!node.parentElement||node.parentElement.closest(skip))return;
+  let m;
+  while(node&&(m=re.exec(node.data))){
+    const hit=node.splitText(m.index),rest=hit.splitText(m[0].length);
+    const t=document.createElement('template');
+    t.innerHTML=`<svg class="ic${m[1]==='★'?' fill':''}" viewBox="0 0 24 24" aria-hidden="true">${P[M[m[1]]]}</svg>`;
+    hit.replaceWith(t.content);node=rest;
+  }
+}
+function scan(root){
+  if(root.nodeType===3)return swap(root);
+  if(root.nodeType!==1)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];
+  while(w.nextNode())list.push(w.currentNode);
+  list.forEach(swap);
+}
+scan(document.body);
+new MutationObserver(ms=>ms.forEach(m=>m.type==='characterData'?swap(m.target):m.addedNodes.forEach(scan)))
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
