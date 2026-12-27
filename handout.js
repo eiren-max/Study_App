@@ -13,11 +13,14 @@ const css=`#bigCardModal{z-index:9700}#actionModal{z-index:9800}
 .ho-wrap table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;line-height:1.65}
 .ho-wrap td{border:1px solid #111;padding:5px 7px;white-space:pre-wrap;vertical-align:middle;overflow-wrap:anywhere}
 .ho-wrap td.lab{text-align:center}
+#handoutView.hide td.ans:not(.show){color:transparent;background:#e8e8e8;-webkit-user-select:none;user-select:none}
+#handoutHide[aria-pressed=true]{background:#111;color:#fff}
+#handoutBody h2{text-wrap:balance}
 [data-id]{cursor:pointer}[data-id]:active{background:#fff1a8}`;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
-document.body.insertAdjacentHTML('beforeend','<div id="handoutView"><header><select id="handoutJump" aria-label="跳转"></select><button id="handoutClose">返回</button></header><div id="handoutBody"></div></div>');
+document.body.insertAdjacentHTML('beforeend','<div id="handoutView"><header><select id="handoutJump" aria-label="跳转"></select><button id="handoutHide" aria-pressed="false">遮住</button><button id="handoutClose">返回</button></header><div id="handoutBody"></div></div>');
 const view=document.getElementById('handoutView'),body=document.getElementById('handoutBody'),jump=document.getElementById('handoutJump');
-let doc=null,order=[];
+let doc=null,order=[];const shown=new Set(),POS='handout_pos';
 const card=id=>knowledgeBase.find(i=>i.id===id);
 const esc=s=>escapeHTML(String(s));
 const tag=id=>id&&card(id)?` data-id="${id}" tabindex="0"`:'';
@@ -27,17 +30,19 @@ function render(){
   body.innerHTML=doc.map(b=>{
     if(b.p){
       if(b.id)order.push(b.id);
-      if(b.k==='h1'){heads.push(`<option value="ho${n}">${esc(b.p)}</option>`);return `<h2 id="ho${n++}">${esc(b.p)}</h2>`}
+      if(b.k==='h1'){heads.push(`<option value="ho${n}">　${esc(b.p)}</option>`);return `<h2 id="ho${n++}">${esc(b.p)}</h2>`}
       return b.id?`<h3${tag(b.id)}>${esc(text(b.id,b.p))}</h3>`:`<h3>${esc(b.p)}</h3>`;
     }
     const sum=b.w.reduce((a,x)=>a+x,0),cols=b.w.length;
-    return `<div class="ho-wrap"><table style="min-width:${cols>3?cols*125:0}px"><colgroup>${narrow(b)?'<col style="width:5.2em">'+'<col>'.repeat(cols-1):b.w.map(x=>`<col style="width:${x/sum*100}%">`).join('')}</colgroup>`+
+    let anchor='';
+    if(b.rows[0][0].t.startsWith('必修2')&&b.rows[0][1]){heads.push(`<option value="ho${n}">${esc(b.rows[0][1].t)}</option>`);anchor=` id="ho${n++}"`}
+    return `<div class="ho-wrap"${anchor}><table style="min-width:${cols>3?cols*125:0}px"><colgroup>${narrow(b)?'<col style="width:5.2em">'+'<col>'.repeat(cols-1):b.w.map(x=>`<col style="width:${x/sum*100}%">`).join('')}</colgroup>`+
     b.rows.map(row=>{
       const first=(row.find(x=>x.id)||{}).id;
       return '<tr>'+row.map((x,i)=>{
         const span=`colspan="${x.c}" rowspan="${x.r||1}"`;
         if(x.terms){x.terms.forEach(t=>t[1]&&order.push(t[1]));return `<td ${span}><b>名词点击</b>\n`+x.terms.map(([l,id])=>`<div${tag(id)}>${esc(l)}</div>`).join('')+'</td>'}
-        if(x.id){order.push(x.id);const c=card(x.id);const pre=x.t.includes('\n')&&c&&x.t.endsWith(c.standardAnswer)&&x.t!==c.standardAnswer?x.t.slice(0,-c.standardAnswer.length):'';return `<td ${span}${tag(x.id)}>${esc(pre+text(x.id,x.t))}</td>`}
+        if(x.id){order.push(x.id);const c=card(x.id);const pre=x.t.includes('\n')&&c&&x.t.endsWith(c.standardAnswer)&&x.t!==c.standardAnswer?x.t.slice(0,-c.standardAnswer.length):'';return `<td class="ans${shown.has(x.id)?' show':''}" ${span}${tag(x.id)}>${esc(pre+text(x.id,x.t))}</td>`}
         return `<td ${span} class="lab"${i===0?tag(first):''}>${esc(x.t)}</td>`;
       }).join('')+'</tr>';
     }).join('')+'</table></div>';
@@ -51,17 +56,25 @@ function narrow(t){
 }
 function open(e){
   const t=e.target.closest('[data-id]');if(!t)return;
+  /* 遮住模式：第一下看答案，第二下开卡片 */
+  if(view.classList.contains('hide')&&t.matches('td.ans:not(.show)')){t.classList.add('show');shown.add(Number(t.dataset.id));return}
   currentRenderedList=order.map(card).filter(Boolean);
   openBigCard(Number(t.dataset.id));
 }
 body.addEventListener('click',open);
 body.addEventListener('keydown',e=>{if(e.key==='Enter')open(e)});
+document.getElementById('handoutHide').onclick=e=>{
+  const on=view.classList.toggle('hide');shown.clear();render();
+  e.target.setAttribute('aria-pressed',on);e.target.textContent=on?'显示':'遮住';
+};
+body.addEventListener('scroll',()=>{if(view.style.display==='flex')try{localStorage.setItem(POS,body.scrollTop)}catch(e){}},{passive:true});
 jump.onchange=()=>document.getElementById(jump.value).scrollIntoView();
 document.getElementById('handoutClose').onclick=()=>view.style.display='none';
 async function show(){
   try{
-    if(!doc){const r=await fetch('./handout.json?v=1');if(!r.ok)throw 0;doc=await r.json()}
+    if(!doc){const r=await fetch('./handout.json',{cache:'no-cache'});if(!r.ok)throw 0;doc=await r.json()}
     view.style.display='flex';render();
+    try{body.scrollTop=Number(localStorage.getItem(POS))||0}catch(e){}
   }catch(e){alert('讲义加载失败：请确认 handout.json 已上传')}
 }
 document.getElementById('pdfListSection').insertAdjacentHTML('beforebegin','<button id="handoutOpen" style="margin:12px 16px 0;padding:14px;border-radius:12px;background:#fff;color:#111;font-weight:700">📘 政治必修二 讲义版（点格子弹卡片）</button>');
