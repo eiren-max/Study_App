@@ -1606,9 +1606,8 @@ let fullAnsweringTipsBase = [];
             `;
 
             closePrintModal();
-            setTimeout(() => {
-                window.print();
-            }, 150);
+            // 必须在点击事件里直接调起，延时调用可能被 Safari 拦截
+            window.print();
         }
 
         // ==================== 三科答题技巧独立栏目 ====================
