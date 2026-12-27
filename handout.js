@@ -31,7 +31,7 @@ function render(){
       return b.id?`<h3${tag(b.id)}>${esc(text(b.id,b.p))}</h3>`:`<h3>${esc(b.p)}</h3>`;
     }
     const sum=b.w.reduce((a,x)=>a+x,0),cols=b.w.length;
-    return `<div class="ho-wrap"><table style="min-width:${cols>3?cols*125:0}px"><colgroup>${b.w.map(x=>`<col style="width:${x/sum*100}%">`).join('')}</colgroup>`+
+    return `<div class="ho-wrap"><table style="min-width:${cols>3?cols*125:0}px"><colgroup>${narrow(b)?'<col style="width:5.2em">'+'<col>'.repeat(cols-1):b.w.map(x=>`<col style="width:${x/sum*100}%">`).join('')}</colgroup>`+
     b.rows.map(row=>{
       const first=(row.find(x=>x.id)||{}).id;
       return '<tr>'+row.map((x,i)=>{
@@ -43,6 +43,11 @@ function render(){
     }).join('')+'</table></div>';
   }).join('');
   jump.innerHTML=heads.join('');body.scrollTop=top;
+}
+/* 左列是短标签时收窄，把地方让给正文（和纸质讲义一样） */
+function narrow(t){
+  const f=t.rows[0][0].t;
+  return t.w.length>1&&!f.startsWith('必修2')&&!f.startsWith('材料里')&&t.rows.every(r=>r[0].t.length<=20);
 }
 function open(e){
   const t=e.target.closest('[data-id]');if(!t)return;
