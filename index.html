@@ -1332,13 +1332,21 @@ let fullAnsweringTipsBase = [];
                         saveToStorage();
                     } else {
                         // 将云端新增题目平滑合并进本地缓存（保留本地收藏星级、自定义修改与新增题目）
+                        // 题库换版：移除已停用的旧卡片，收藏星级转给对应的新卡片
+                        const retired = data.retired || {};
+                        const oldCards = knowledgeBase.filter(it => retired[String(it.id)]);
+                        if (oldCards.length) knowledgeBase = knowledgeBase.filter(it => !retired[String(it.id)]);
                         const localMap = new Map(knowledgeBase.map(it => [String(it.id), it]));
-                        let added = false;
+                        let added = oldCards.length > 0;
                         fullPoliticalKnowledgeBase.forEach(item => {
                             if (!localMap.has(String(item.id))) {
                                 localMap.set(String(item.id), { ...item });
                                 added = true;
                             }
+                        });
+                        oldCards.filter(o => o.starred).forEach(o => {
+                            const target = localMap.get(String(retired[String(o.id)]));
+                            if (target) Object.assign(target, { starred: true, stars: o.stars, category: o.category });
                         });
                         if (added) {
                             knowledgeBase = normalizeKnowledgeList(Array.from(localMap.values()));
