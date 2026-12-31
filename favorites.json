@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2027-01-01 06:52",
-  "syncCode": "711 · 06:52",
+  "updatedAt": "2027-01-01 06:53",
+  "syncCode": "711 · 06:53",
   "items": {
     "1": {
       "starred": true,
       "stars": 3,
       "category": "考前必背",
-      "updatedAt": "2027-01-01 06:52"
+      "updatedAt": "2027-01-01 06:53"
     },
     "pol-101": {
       "starred": true,
@@ -22,7 +22,7 @@
       "starred": true,
       "stars": 3,
       "category": "考前必背",
-      "updatedAt": "2027-01-01 06:52"
+      "updatedAt": "2027-01-01 06:53"
     }
   }
 }
