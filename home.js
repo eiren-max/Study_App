@@ -18,12 +18,6 @@ html,body,#appMainContainer{background:var(--bg)!important}
 #quickAddBtn{background:var(--brand)!important;color:var(--on)!important}
 #pdfReaderOverlay{background:var(--bg)!important;color:var(--ink)!important}
 #pdfReaderOverlay:has(#pdfFrameSection.hidden)>div:first-child{display:none!important}
-div:has(>#handoutOpen){flex-wrap:wrap;margin:0!important;padding:calc(20px + env(safe-area-inset-top)) 16px 8px}
-div:has(>#handoutOpen)::before{content:"背书";width:100%;font-size:28px;font-weight:700}
-#handoutOpen,#handoutOpenHis{min-height:150px;text-align:left;vertical-align:bottom;padding:16px!important;font-size:20px;background:#8f2f35!important;color:#fff!important;border-radius:6px 14px 14px 6px!important;box-shadow:inset 8px 0 rgba(0,0,0,.22)}
-#handoutOpenHis{background:#7d5a1e!important}
-#handoutOpen::after,#handoutOpenHis::after{display:block;margin-top:8px;font-size:13px;font-weight:400;opacity:.85}
-#handoutOpen::after{content:"必修二"}#handoutOpenHis::after{content:"纲要上 一至三单元"}
 @media (max-width:767px){
  body{padding-bottom:var(--nav)!important}
  #pdfReaderOverlay{bottom:var(--nav)!important}
@@ -43,7 +37,6 @@ html body,html.dark body{background:var(--bg)!important}
 @media (max-width:767px){
  :root{--nav:calc(54px + env(safe-area-inset-bottom))}
  #appMainContainer{margin:0!important;max-width:none!important;width:100%!important;padding-left:16px!important;padding-right:16px!important}
- div:has(>#handoutOpen){padding-top:16px!important}
 }`;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 const $=id=>document.getElementById(id);
@@ -156,8 +149,6 @@ html.dark #tips-disc-pol:not(.text-white){background: rgba(225, 29, 72, 0.14); b
 </style>`);
 
 /* ---------- 技巧 ---------- */
-const KEY='lexicon_tip_stars';
-let stars=new Set();try{stars=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
 let cat='all',mask=false,sel=null,reveal=true,lastDisc='';
 const panel=$('panel-tips'),left=document.createElement('div');
 left.className='split-left space-y-3';while(panel.firstChild)left.appendChild(panel.firstChild);
@@ -171,7 +162,7 @@ const add=row.lastElementChild;add.textContent='＋';add.title='录入技巧';ad
 $('tipsCountInfo').previousElementSibling.textContent='';
 const list=$('tipsResults');list.className='kc-list';
 const find=id=>answeringTips.find(t=>String(t.id)===String(id));
-const starBtn=t=>stars.has(t.id)?'★ 已收藏':'☆ 收藏';
+const starBtn=t=>t.starred?'★ 已收藏':'☆ 收藏';
 
 function pane(){
   const el=$('tipDetailPane'),items=currentRenderedTipsList;
@@ -180,7 +171,7 @@ function pane(){
   if(!t){t=items[0];sel=t.id;reveal=!mask}
   list.querySelectorAll('.kc').forEach(c=>c.classList.toggle('is-selected',c.dataset.id===String(sel)));
   el.setAttribute('data-d',t.discipline);
-  el.innerHTML=`<div class="dp-head"><span class="dp-meta">${E(t.discipline)} · ${E(t.category||'解题通法')}</span><span class="dp-badge${stars.has(t.id)?' is-star':''}">${stars.has(t.id)?'已收藏':'答题技巧'}</span></div>
+  el.innerHTML=`<div class="dp-head"><span class="dp-meta">${E(t.discipline)} · ${E(t.category||'解题通法')}</span><span class="dp-badge${!!t.starred?' is-star':''}">${!!t.starred?'已收藏':'答题技巧'}</span></div>
   <h2 class="dp-title">${E(t.title)}</h2>
   <div class="dp-scroll"><div class="dp-box"><div class="dp-box-label">【解题步骤与答题模板】</div>${reveal?`<div class="dp-answer">${E(t.content)}</div>`:'<div class="dp-mask-box" data-a="mask" style="cursor:pointer">内容已隐藏，点击显示</div>'}</div>
   ${(t.keywords||[]).length?`<div class="dp-tags-wrap"><span class="dp-tags-label">🏷️ 触发关键词：</span><div class="dp-tags">${t.keywords.map(k=>`<span class="dp-tag">#${E(k)}</span>`).join('')}</div></div>`:''}</div>
@@ -195,18 +186,18 @@ window.renderTips=function(){
   const cats=[...new Set(inDisc.map(t=>t.category).filter(Boolean))];
   if(cat!=='all'&&cat!=='fav'&&!cats.includes(cat))cat='all';
   $('tipCatBar').innerHTML=[['all','全部技巧'],['fav','已收藏'],...cats.map(c=>[c,c])].map(([v,l])=>`<button data-c="${E(v).replace(/"/g,'&quot;')}" data-on="${v===cat?1:0}">${E(l)}</button>`).join('');
-  const items=inDisc.filter(t=>(cat==='all'||(cat==='fav'?stars.has(t.id):t.category===cat))&&(!q||[q,...tok].some(k=>`${t.title} ${t.category} ${(t.keywords||[]).join(' ')} ${t.content}`.toLowerCase().includes(k))));
+  const items=inDisc.filter(t=>(cat==='all'||(cat==='fav'?!!t.starred:t.category===cat))&&(!q||[q,...tok].some(k=>`${t.title} ${t.category} ${(t.keywords||[]).join(' ')} ${t.content}`.toLowerCase().includes(k))));
   currentRenderedTipsList=items;
   $('tipsCountInfo').textContent=`共 ${items.length} 条`;
   const hl=s=>tok.length?highlightMatches(s,tok):E(s);
   list.innerHTML=items.length?items.map(t=>`<div class="kc" data-d="${E(t.discipline)}" data-id="${E(t.id)}" tabindex="0">
-    <div class="kc-meta"><span class="kc-meta-text">${E(t.discipline)} · ${E(t.category||'解题通法')}</span><button class="kc-star${stars.has(t.id)?' is-on':''}" data-a="star">${starBtn(t)}</button></div>
+    <div class="kc-meta"><span class="kc-meta-text">${E(t.discipline)} · ${E(t.category||'解题通法')}</span><button class="kc-star${!!t.starred?' is-on':''}" data-a="star">${starBtn(t)}</button></div>
     <h3 class="kc-title">${hl(t.title)}</h3>${mask?'<div class="kc-mask">内容已隐藏（点击查看）</div>':`<p class="kc-answer">${hl(t.content)}</p>`}
     <div class="kc-foot"><div></div><div class="kc-tools"><button data-a="edit" title="编辑">✏️</button><button data-a="del" title="删除">🗑️</button></div></div></div>`).join(''):'<div class="dp-empty" style="padding:32px 0;text-align:center;font-size:13px">这里还没有技巧，点右上的 ＋ 录入</div>';
   pane();
 };
 function act(a,t){
-  if(a==='star'){stars.has(t.id)?stars.delete(t.id):stars.add(t.id);try{localStorage.setItem(KEY,JSON.stringify([...stars]))}catch(e){}renderTips()}
+  if(a==='star'){!!t.starred?stars.delete(t.id):stars.add(t.id);try{localStorage.setItem(KEY,JSON.stringify([...stars]))}catch(e){}renderTips()}
   else if(a==='edit'){editTipItem(t.id);$('tipEditorBox').scrollIntoView({block:'nearest'})}
   else if(a==='del')deleteTipItem(t.id);
 }
@@ -214,7 +205,7 @@ function openCard(id){openBigCardTip(id);if(mask){bigCardRevealAnswer=false;rend
 list.addEventListener('click',e=>{
   const c=e.target.closest('.kc');if(!c)return;const t=find(c.dataset.id),b=e.target.closest('[data-a]');
   if(b)return act(b.dataset.a,t);
-  if(wide.matches){sel=t.id;reveal=!mask;pane()}else openCard(t.id);
+  if(wide.matches){sel=t.id;reveal=!mask;pane();recordStudyHistory('view',t,'浏览技巧')}else openCard(t.id);
 });
 list.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('kc'))e.target.click()});
 list.addEventListener('dblclick',e=>{const c=e.target.closest('.kc');if(c&&!e.target.closest('[data-a]'))openCard(find(c.dataset.id).id)});

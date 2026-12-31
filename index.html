@@ -8,9 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lexicon">
-    <title>高中政史地三科全量背诵与智能纠错助手（v3.7）</title>
-    <link rel="stylesheet" href="./style.css?v=3.7">
-    <link rel="stylesheet" href="./theme.css?v=3.7.4">
+    <title>高中政史地三科全量背诵与智能纠错助手（v3.9）</title>
+    <link rel="stylesheet" href="./style.css?v=3.9">
+    <link rel="stylesheet" href="./theme.css?v=3.9">
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-tap-highlight-color: transparent; }
         @keyframes popIn {
@@ -326,7 +326,8 @@
     </div>
 
     <!-- ==================== 专属打印输出容器 ==================== -->
-    <div id="printSheetContainer" class="hidden"></div>
+    <div id="printSheetContainer" class="hidden" style="font-family:'Songti SC',STSong,SimSun,serif"></div>
+    <style>@page{margin:14mm 12mm;@bottom-center{content:counter(page)}}</style>
 
     <!-- ==================== 主界面容器 ==================== -->
     <div id="appMainContainer" class="w-full max-w-xl md:max-w-2xl bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 md:p-7 relative">
@@ -870,9 +871,9 @@
 
                 <div class="p-4 bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/60 rounded-2xl space-y-2.5">
                     <div class="text-sm font-bold text-purple-950 dark:text-purple-200">📋 版本更新日志</div>
-                    <p class="text-xs text-purple-800/80 dark:text-purple-300/80 leading-relaxed">查看助手从 v1.0 到最新 v3.7 的完整迭代历程与功能升级明细。</p>
+                    <p class="text-xs text-purple-800/80 dark:text-purple-300/80 leading-relaxed">查看助手从 v1.0 到最新 v3.9 的完整迭代历程与功能升级明细。</p>
                     <button onclick="openChangelogModal()" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-xs transition-colors shadow-sm">
-                        📖 查看完整版本更新日志 (v1.0 → v3.7)
+                        📖 查看完整版本更新日志 (v1.0 → v3.9)
                     </button>
                 </div>
 
@@ -900,7 +901,7 @@
         <div onclick="event.stopPropagation()" class="w-full max-w-lg max-h-[88vh] bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden animate-pop">
             <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full">📋 助手完整版本更新日志 (v1.0 → v3.7)</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full">📋 助手完整版本更新日志 (v1.0 → v3.9)</span>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold transition-colors">
                     ✕
@@ -908,13 +909,17 @@
             </div>
             <div class="p-5 md:p-6 overflow-y-auto flex-1 space-y-3.5 text-xs md:text-sm text-slate-700 dark:text-slate-200">
                 <div class="p-3.5 bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 rounded-2xl space-y-1">
-                    <p class="font-bold text-sky-950 dark:text-sky-200">当前版本：v3.7（黑曜石毛玻璃主题 + 横屏双栏沉浸阅读 + 移动端安全区适配）</p>
+                    <p class="font-bold text-sky-950 dark:text-sky-200">当前版本：v3.9（黑曜石毛玻璃主题 + 横屏双栏沉浸阅读 + 移动端安全区适配）</p>
                     <p class="text-[11px] text-sky-800/80 dark:text-sky-300/80">更新日期：2026年12月20日</p>
                 </div>
 
-                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border-2 border-sky-500/80 dark:border-sky-500 rounded-2xl space-y-1.5">
+                <div class="space-y-1.5">
+                        <h3 class="font-bold text-slate-900 dark:text-white">✨ v3.9（当前最新）· 2027-01-01</h3>
+                        <p>背书页改为可展开的学科卡片；历史清单按单元拆分；改动自动上传云端、删除需确认；新增考点可加入背书卡片；打印改讲义表格；移除固化 HTML；技巧收藏与历史同步。</p>
+                    </div>
+                    <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border-2 border-sky-500/80 dark:border-sky-500 rounded-2xl space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-bold text-slate-900 dark:text-white">✨ v3.7（当前最新）</h3>
+                        <h3 class="font-bold text-slate-900 dark:text-white">✨ v3.7</h3>
                         <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 font-semibold">2026-12-20</span>
                     </div>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -1047,9 +1052,6 @@
             <div class="space-y-2.5 pt-1">
                 <button id="modalCopySyncBtn" onclick="modalCopySyncCode()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm flex items-center justify-center gap-2">
                     <span>📋 复制同步码（iPhone/iPad/Mac通用）</span>
-                </button>
-                <button id="modalBakeHtmlBtn" onclick="modalBakeHTML()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm flex items-center justify-center gap-2">
-                    <span>📦 一键固化 HTML 文件</span>
                 </button>
             </div>
             <button onclick="closeActionModal()" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 pt-1 block mx-auto underline">
@@ -1321,6 +1323,7 @@ let fullAnsweringTipsBase = [];
                 const data = await resp.json();
                 const remoteKb = Array.isArray(data) ? data : (Array.isArray(data.kb) ? data.kb : []);
                 const remoteTips = Array.isArray(data.tips) ? data.tips : [];
+                window.__remote = data;
                 if (remoteKb.length > 0) {
                     fullPoliticalKnowledgeBase = normalizeKnowledgeList(remoteKb);
                     fullAnsweringTipsBase = normalizeTipsList(remoteTips);
@@ -1504,6 +1507,27 @@ let fullAnsweringTipsBase = [];
             return result;
         }
 
+        // 讲义式表格：黑细框、宋体、左列标签居中、同一主题合并单元格
+        function printTables(items, mode) {
+            const groups = new Map();
+            items.forEach(r => {
+                const g = r.group || r.tag, cut = r.title.indexOf('：');
+                const topic = cut > 0 ? r.title.slice(0, cut) : r.title, label = cut > 0 ? r.title.slice(cut + 1) : '';
+                if (!groups.has(g)) groups.set(g, new Map());
+                if (!groups.get(g).has(topic)) groups.get(g).set(topic, []);
+                groups.get(g).get(topic).push({ label, r });
+            });
+            const td = 'border:1px solid #000;padding:4px 7px;vertical-align:middle;';
+            const body = r => mode === 'full' ? escapeHTML(r.answer) : mode === 'cloze' ? makeClozeAnswer(r.answer, r.keywords) : '<br><br>';
+            return [...groups].map(([g, topics]) => `<div style="font-size:15px;font-weight:700;margin:12px 0 4px;">${escapeHTML(g)}</div>
+                <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;line-height:1.65;color:#000;">
+                <colgroup><col style="width:17%"><col style="width:14%"><col></colgroup>` +
+                [...topics].map(([topic, rows]) => rows.map((x, i) => '<tr style="break-inside:avoid;">' +
+                    (i ? '' : `<td rowspan="${rows.length}" colspan="${x.label ? 1 : 2}" style="${td}text-align:center;font-weight:700;">${escapeHTML(topic)}</td>`) +
+                    (x.label ? `<td style="${td}text-align:center;">${escapeHTML(x.label)}</td>` : '') +
+                    `<td style="${td}white-space:pre-wrap;">${body(x.r)}</td></tr>`).join('')).join('') + '</table>').join('');
+        }
+
         function executePrintSheet() {
             const scope = document.getElementById('printScopeSelect').value;
             const modeEl = document.querySelector('input[name="printLayoutMode"]:checked');
@@ -1517,6 +1541,7 @@ let fullAnsweringTipsBase = [];
                 sheetTitle = q ? `专题检索背诵单：“${q}”` : `高中政史地检索背诵单（${currentDiscipline === 'all' ? '全科' : currentDiscipline}）`;
                 targetItems = currentRenderedList.map(it => ({
                     tag: `${getItemDiscipline(it)} · ${it.subject}`,
+                    group: it.module || it.subject,
                     title: it.title,
                     answer: it.standardAnswer,
                     keywords: it.keywords || []
@@ -1544,6 +1569,7 @@ let fullAnsweringTipsBase = [];
                     .filter(it => getItemDiscipline(it) === scope)
                     .map(it => ({
                         tag: `${scope} · ${it.module || it.subject}`,
+                        group: it.module || it.subject,
                         title: it.title,
                         answer: it.standardAnswer,
                         keywords: it.keywords || []
@@ -1559,24 +1585,7 @@ let fullAnsweringTipsBase = [];
             const d = new Date();
             const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-            const rowsHTML = targetItems.map((row, idx) => {
-                let bodyHTML = '';
-                if (layoutMode === 'full') {
-                    bodyHTML = `<div style="font-size:13px;line-height:1.7;color:#1f2937;white-space:pre-line;margin-top:4px;">${escapeHTML(row.answer)}</div>`;
-                } else if (layoutMode === 'cloze') {
-                    bodyHTML = `<div style="font-size:13px;line-height:1.85;color:#1f2937;white-space:pre-line;margin-top:4px;">${makeClozeAnswer(row.answer, row.keywords)}</div>`;
-                } else {
-                    bodyHTML = `<div style="margin-top:8px;border-bottom:1px dashed #9ca3af;height:24px;"></div><div style="border-bottom:1px dashed #9ca3af;height:24px;"></div>`;
-                }
-
-                return `
-                <div class="print-item-block">
-                    <div style="font-size:11px;color:#6b7280;margin-bottom:2px;">[${idx + 1}] ${escapeHTML(row.tag)}</div>
-                    <div style="font-size:14px;font-weight:700;color:#111827;">${escapeHTML(row.title)}</div>
-                    ${bodyHTML}
-                </div>
-                `;
-            }).join('');
+            const rowsHTML = printTables(targetItems, layoutMode);
 
             const includeBrandEl = document.getElementById('printIncludeBrandCheck');
             const includeBrand = includeBrandEl ? includeBrandEl.checked : true;
@@ -1714,7 +1723,7 @@ let fullAnsweringTipsBase = [];
         }
 
         function deleteTipItem(id) {
-            if (confirm('确定要删除这条答题技巧吗？')) {
+            if (confirm('安全确认：删除这条答题技巧？本机和云端都会删除。')) {
                 answeringTips = answeringTips.filter(t => t.id !== id);
                 saveToStorage();
                 refreshAppData();
@@ -2017,6 +2026,7 @@ let fullAnsweringTipsBase = [];
         async function removeFavoriteBigCard() {
             const item = knowledgeBase.find(i => i.id === activeBigCardId);
             if (!item) return;
+            if (!confirm('安全确认：取消这条收藏？')) return;
             item.starred = false;
             item.stars = 0;
             item.category = '';
@@ -2024,10 +2034,8 @@ let fullAnsweringTipsBase = [];
             saveToStorage();
             refreshAppData();
             recordStudyHistory('fav', item, '取消本地收藏');
-            showCloudToastBanner('已取消本地收藏（未自动同步删除至云端）', '');
-            if (confirm('是否选择愿意与云端同步？此操作不可撤销')) {
-                await syncFavoritesWithGithub(false);
-            }
+            showCloudToastBanner('已取消收藏', '');
+            await syncFavoritesWithGithub(false);
         }
 
         function renderStarButtonsHTML(currentStars) {
@@ -2935,61 +2943,6 @@ let fullAnsweringTipsBase = [];
             }
         }
 
-        function modalBakeHTML() {
-            closeActionModal();
-            downloadSelfAsHTML();
-        }
-
-        function downloadSelfAsHTML() {
-            const now = Date.now();
-            const safeKb = JSON.stringify(knowledgeBase, null, 4).replace(/<\/script>/gi, '<\\/script>');
-            const safeTips = JSON.stringify(answeringTips, null, 4).replace(/<\/script>/gi, '<\\/script>');
-            const newDataBlock = '// === DATA_START ===\nconst bakedTimestamp = ' + now + ';\nlet fullPoliticalKnowledgeBase = ' + safeKb + ';\nlet fullAnsweringTipsBase = ' + safeTips + ';\n// === DATA_END ===';
-
-            const cloneDoc = document.documentElement.cloneNode(true);
-            ['#actionModal', '#bigCardModal', '#settingsModal', '#changelogModal', '#printModal'].forEach(sel => {
-                const el = cloneDoc.querySelector(sel);
-                if (el) {
-                    el.classList.add('hidden');
-                    el.classList.remove('flex');
-                }
-            });
-            const splashEl = cloneDoc.querySelector('#lexiconSplashScreen');
-            if (splashEl) { splashEl.classList.remove('splash-hidden'); splashEl.classList.remove('lexicon-video-live'); }
-            const appEl = cloneDoc.querySelector('#appMainContainer');
-            if (appEl) appEl.classList.remove('app-enter');
-            cloneDoc.querySelectorAll('.panel-enter').forEach(el => el.classList.remove('panel-enter'));
-            const printBox = cloneDoc.querySelector('#printSheetContainer');
-            if (printBox) printBox.innerHTML = '';
-
-            let fullHTML = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
-            const startTag = '// === DATA_START ===';
-            const endTag = '// === DATA_END ===';
-            const sIdx = fullHTML.indexOf(startTag);
-            const eIdx = fullHTML.indexOf(endTag);
-            
-            if (sIdx === -1 || eIdx === -1) {
-                alert("❌ 生成备份文件失败，请使用同步码复制备份。");
-                return;
-            }
-
-            fullHTML = fullHTML.slice(0, sIdx) + newDataBlock + fullHTML.slice(eIdx + endTag.length);
-
-            const d = new Date();
-            const pad = n => String(n).padStart(2, '0');
-            const fileName = `高中政史地全量背诵题库_${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.html`;
-
-            const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
         function openAddTab() {
             cancelEdit();
             switchTab('add');
@@ -3031,17 +2984,11 @@ let fullAnsweringTipsBase = [];
             saveBtn.className = "w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl text-sm transition-colors shadow-sm";
         }
 
-        async function deleteKnowledge(id) {
-            if (!confirm('确定要从本地题库删除这条考点吗？（默认仅删除本地，不会自动同步到云端）')) return;
+        function deleteKnowledge(id) {
+            if (!confirm('安全确认：删除这条考点？本机和云端都会删除。')) return;
             knowledgeBase = knowledgeBase.filter(i => i.id !== id);
             saveToStorage();
             refreshAppData();
-            showCloudToastBanner('已从本地题库删除', '');
-            if (confirm('是否选择愿意与云端同步？此操作不可撤销')) {
-                await checkAndSyncKnowledgeJsonToGithub(null, { forcePush: true });
-            } else {
-                showCloudToastBanner('已取消云端同步，云端题库保持不变', '');
-            }
         }
 
         function onCorrectDiscChange() {
@@ -3617,14 +3564,12 @@ let fullAnsweringTipsBase = [];
         }
 
         async function clearHistoryRecords() {
+            if (!confirm('安全确认：清空全部历史足迹？本机和云端都会清空。')) return;
             studyHistory = [];
             saveHistoryLocal();
             renderHistory();
-            showCloudToastBanner("已清空本地历史记录", "");
-            if (GH_SYNC_CFG.token && confirm("是否选择愿意与云端同步？此操作不可撤销")) {
-                await syncHistoryWithGithub(false);
-                showCloudToastBanner("云端历史记录已同步清空", "");
-            }
+            if (GH_SYNC_CFG.token) await syncHistoryWithGithub(false);
+            showCloudToastBanner('已清空历史记录', '');
         }
 
         // ==================== 收藏独立云端同步 (favorites.json，按 ID 合并取最高星级，不碰 knowledge.json) ====================
@@ -4312,13 +4257,13 @@ let fullAnsweringTipsBase = [];
             if (!nextSubj || !nextSubj.trim() || nextSubj.trim() === oldSubj) return;
             const target = nextSubj.trim();
 
-            fullPoliticalKnowledgeBase.forEach(item => {
+            knowledgeBase.forEach(item => {
                 if (item.discipline === disc && (item.subject || "").trim() === oldSubj) {
                     item.subject = target;
                 }
             });
 
-            saveAllDataLocal();
+            saveToStorage();
             if (typeof updateAddSubjectOptions === "function") updateAddSubjectOptions();
             renderSubModuleBar();
             handleSearch();
@@ -4326,7 +4271,7 @@ let fullAnsweringTipsBase = [];
         }
 
         function deleteSubjectCatalog(disc, subj) {
-            const affected = fullPoliticalKnowledgeBase.filter(
+            const affected = knowledgeBase.filter(
                 item => item.discipline === disc && (item.subject || "").trim() === subj
             );
 
@@ -4336,7 +4281,7 @@ let fullAnsweringTipsBase = [];
                         `是否连同「${subj}」下的 ${affected.length} 条考点一起彻底删除？\n\n• 点「确定」：彻底删除这 ${affected.length} 条考点\n• 点「取消」：仅移除板块，将考点安全迁入「未分类」`
                     );
                     if (alsoDeleteItems) {
-                        fullPoliticalKnowledgeBase = fullPoliticalKnowledgeBase.filter(
+                        knowledgeBase = knowledgeBase.filter(
                             item => !(item.discipline === disc && (item.subject || "").trim() === subj)
                         );
                     } else {
@@ -4349,7 +4294,7 @@ let fullAnsweringTipsBase = [];
                         if (opt.value === subj) opt.remove();
                     });
                 }
-                saveAllDataLocal();
+                saveToStorage();
                 if (typeof updateAddSubjectOptions === "function") updateAddSubjectOptions();
                 renderSubModuleBar();
                 handleSearch();
@@ -4371,7 +4316,7 @@ let fullAnsweringTipsBase = [];
             if (prevTarget && subjects.includes(prevTarget)) targetSel.value = prevTarget;
 
             const modMap = new Map();
-            fullPoliticalKnowledgeBase.forEach(item => {
+            knowledgeBase.forEach(item => {
                 if (item.discipline !== disc) return;
                 const mod = (item.module || "未分类").trim();
                 const subj = (item.subject || "未分类").trim();
@@ -4423,14 +4368,14 @@ let fullAnsweringTipsBase = [];
             }
 
             let movedCount = 0;
-            fullPoliticalKnowledgeBase.forEach(item => {
+            knowledgeBase.forEach(item => {
                 if (item.discipline === disc && checkedMods.has((item.module || "未分类").trim())) {
                     item.subject = targetSubj;
                     movedCount += 1;
                 }
             });
 
-            saveAllDataLocal();
+            saveToStorage();
             if (typeof updateAddSubjectOptions === "function") updateAddSubjectOptions();
             renderSubModuleBar();
             handleSearch();
@@ -4550,6 +4495,7 @@ let fullAnsweringTipsBase = [];
         </div>
     </div>
 
+<script src="./v39.js?v=3.9"></script>
 <script>document.body.appendChild(Object.assign(document.createElement('script'),{src:'./handout.js?t='+Date.now()}))</script>
 <script>document.body.appendChild(Object.assign(document.createElement('script'),{src:'./home.js?t='+Date.now()}))</script>
 </body>

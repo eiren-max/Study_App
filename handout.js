@@ -79,14 +79,76 @@ async function show(name){
     try{body.scrollTop=Number(localStorage.getItem(pos()))||0}catch(e){}
   }catch(e){alert('讲义加载失败：请确认 '+name+'.json 已上传')}
 }
-const btn='flex:1;padding:14px 8px;border-radius:12px;background:#fff;color:#111;font-weight:700';
-document.getElementById('pdfListSection').insertAdjacentHTML('beforebegin',`<div style="display:flex;gap:10px;margin:12px 16px 0"><button id="handoutOpen" style="${btn}">📕 政治讲义</button><button id="handoutOpenHis" style="${btn}">📜 历史清单</button></div>`);
-document.getElementById('handoutOpen').onclick=()=>show('handout');
-document.getElementById('handoutOpenHis').onclick=()=>show('handout-history');
+/* 没有纸质讲义的书，用题库按同样的表格排版 */
+function table(items){
+  const out=[];let mod,last,t;
+  items.forEach(i=>{
+    const cut=i.title.indexOf('：'),top=cut>0?i.title.slice(0,cut):i.title,label=cut>0?i.title.slice(cut+1):'要点';
+    if(i.module!==mod){mod=i.module;last=null;out.push({p:mod||'未分类',k:'h1'})}
+    if(top!==last){last=top;out.push({p:top,k:'h2'});t={w:[1,4],rows:[]};out.push(t)}
+    t.rows.push([{t:label,c:1},{t:i.standardAnswer,c:1,id:i.id}]);
+  });
+  return out;
+}
+const pick=(d,s)=>knowledgeBase.filter(i=>getItemDiscipline(i)===d&&i.subject===s).sort((a,b)=>String(a.module).localeCompare(String(b.module),'zh'));
+let cur=null;
+async function openBook(b){
+  cur=b;
+  if(b.file){
+    await show(b.file);
+    if(view.style.display!=='flex')return;
+    const have=new Set();doc.forEach(x=>(x.rows||[]).forEach(r=>r.forEach(c=>{have.add(c.id);(c.terms||[]).forEach(y=>have.add(y[1]))})));
+    const extra=pick(b.d,b.s).filter(i=>i.inHandout&&!have.has(i.id));
+    if(extra.length){doc=docs[b.file].concat({p:'新增知识点',k:'h1'},table(extra));render()}
+  }else{
+    if(file!==b.d+b.s){file=b.d+b.s;shown.clear()}
+    doc=table(pick(b.d,b.s).filter(i=>i.inHandout!==false));
+    if(!doc.length)return alert('这本书还没有知识点');
+    view.style.display='flex';render();body.scrollTop=0;
+  }
+}
+function books(d){
+  const list=getSubjectsOf(d).map(s=>({d,s,name:subjectLabel(s)}));
+  if(d==='政治')list.forEach(b=>{if(b.s==='必修二')b.file='handout'});
+  if(d==='历史')list.unshift({d,s:'纲要上',file:'handout-history',name:'纲要上·一至三单元背诵清单'});
+  return list;
+}
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bookAcc{flex:1;overflow:auto;padding:16px;width:100%;max-width:672px;margin:0 auto}
+#bookAcc h1{font-size:28px;font-weight:700;margin-bottom:12px}
+.ba{background:var(--soft);border-radius:18px;padding:16px;margin-bottom:12px}
+.ba>button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;font-size:19px;font-weight:700}
+.ba>button i{width:44px;height:44px;border-radius:14px;background:var(--line);display:grid;place-items:center;font-style:normal}
+.ba>button i::after{content:'';width:8px;height:8px;border:solid var(--brand);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.ba>button[aria-expanded=true] i::after{transform:translateY(2px) rotate(225deg)}
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ba-grid button{min-height:76px;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.ba-pdf{margin-top:10px}.ba-pdf #pdfListSection{padding:0;overflow:visible}
+#pdfReaderOverlay:has(#pdfFrameSection:not(.hidden)) #bookAcc{display:none}
+</style>`);
+const list=document.getElementById('pdfListSection');
+list.insertAdjacentHTML('beforebegin','<div id="bookAcc"><h1>背书</h1>'+['政治','历史','地理','PDF背书'].map(d=>`<section class="ba"><button aria-expanded="false" data-d="${d}">${d}<i></i></button><div hidden></div></section>`).join('')+'</div>');
+const acc=document.getElementById('bookAcc'),pdfBox=acc.querySelector('[data-d="PDF背书"]').nextElementSibling;
+pdfBox.className='ba-pdf';pdfBox.appendChild(list);
+acc.addEventListener('click',e=>{
+  const head=e.target.closest('.ba>button');
+  if(head){
+    const box=head.nextElementSibling,on=box.hidden;box.hidden=!on;head.setAttribute('aria-expanded',on);
+    if(on&&head.dataset.d!=='PDF背书'){box.className='ba-grid';box.innerHTML=books(head.dataset.d).map((b,i)=>`<button data-i="${i}">${esc(b.name)}</button>`).join('')}
+    if(!on)box.className='';
+    return;
+  }
+  const t=e.target.closest('.ba-grid [data-i]');
+  if(t)openBook(books(t.closest('.ba').firstElementChild.dataset.d)[t.dataset.i]);
+});
+/* 打印当前这本：直接用讲义表格 */
+document.getElementById('handoutClose').insertAdjacentHTML('beforebegin','<button id="handoutPrint">打印</button>');
+document.head.insertAdjacentHTML('beforeend','<style>#printSheetContainer h2,#printSheetContainer h3{font-weight:700;margin:10px 0 4px}#printSheetContainer h2{text-align:center;font-size:17px}@media print{#printSheetContainer .ho-wrap{overflow:visible}#printSheetContainer .ho-wrap table{min-width:0!important;font-size:12.5px}#printSheetContainer tr{break-inside:avoid}}</style>');
+document.getElementById('handoutPrint').onclick=()=>{document.getElementById('printSheetContainer').innerHTML=body.innerHTML;window.print()};
 /* 编辑时先退出背书页，否则编辑界面被挡住 */
 const edit=window.editKnowledge;
 window.editKnowledge=id=>{if(view.style.display==='flex'){view.style.display='none';closePdfReader()}edit(id)};
 /* 卡片里改完、删完关掉后刷新讲义 */
 const close=window.closeBigCard;
-window.closeBigCard=()=>{close();if(view.style.display==='flex')render()};
+window.closeBigCard=()=>{close();if(view.style.display==='flex'){if(cur&&!cur.file){doc=table(pick(cur.d,cur.s).filter(i=>i.inHandout!==false));render()}else render()}};
 })();
