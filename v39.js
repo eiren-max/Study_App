@@ -5,7 +5,7 @@ let pending=J(K,{kb:{},tips:{}}),deleted=J(D,[]),muted=true,snap,timer,busy=fals
 const lists=()=>({kb:knowledgeBase,tips:answeringTips});
 const clean=it=>{const c={...it};delete c._ts;return JSON.stringify(c)};
 const shot=()=>{const s={};for(const [n,l] of Object.entries(lists()))s[n]=new Map(l.map(i=>[String(i.id),clean(i)]));return s};
-const later=()=>{clearTimeout(timer);timer=setTimeout(push,1500)};
+const later=()=>{clearTimeout(timer);timer=setTimeout(()=>push(),1500)};
 
 const save=window.saveToStorage;
 window.saveToStorage=function(){
@@ -23,7 +23,11 @@ window.saveToStorage=function(){
   save();
 };
 
-async function push(){
+/* 写云端排队进行：GitHub 不允许同一分支同时提交，否则返回 409 */
+const write=window.ghWriteJsonFile;let queue=Promise.resolve();
+window.ghWriteJsonFile=(...a)=>{const run=queue.then(()=>write(...a));queue=run.catch(()=>{});return run};
+
+async function push(tries=0){
   if(busy)return later();
   if(!Object.keys(pending.kb).length&&!Object.keys(pending.tips).length)return;
   if(!(GH_SYNC_CFG.token||'').trim()){showCloudToastBanner('改动已存本机；在 ⚙️ 填入 GitHub Token 后自动上传','');return}
@@ -45,7 +49,9 @@ async function push(){
     await ghWriteJsonFile(GH_SYNC_CFG.path,data,`Sync knowledge.json [${code}]`,r.sha);
     for(const n of ['kb','tips'])for(const id in batch[n])if(JSON.stringify(pending[n][id])===JSON.stringify(batch[n][id]))delete pending[n][id];
     put(K,pending);setCloudStageUI('done','已上传云端',code);showCloudToastBanner('已上传云端',code);
-  }catch(e){setCloudStageUI('error','上传失败，改动保留在本机：'+e.message,'')}
+  }catch(e){
+    if(/409/.test(e.message)&&tries<3){setTimeout(()=>push(tries+1),1500*(tries+1));return}
+    setCloudStageUI('error','上传失败，改动保留在本机：'+e.message,'')}
   finally{busy=false}
 }
 window.checkAndSyncKnowledgeJsonToGithub=async()=>{later();return{synced:false,queued:true}};
