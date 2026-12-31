@@ -102,7 +102,7 @@ new MutationObserver(ms=>ms.forEach(m=>m.type==='characterData'?swap(m.target):m
 })();
 
 /* 打印时只输出背诵单（底部导航、讲义层等一律不进纸面） */
-document.head.insertAdjacentHTML('beforeend','<style>@media print{html body>*:not(#printSheetContainer){display:none!important}html body{padding:0!important;background:#fff!important}}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>@media print{html body>*:not(#printSheetContainer){display:none!important}html:not(#_),html:not(#_) body:not(#_){transition:none!important;padding:0!important;background:#fff!important;color-scheme:light}html:root body #printSheetContainer,html:root body #printSheetContainer *{background:transparent!important;color:#000!important;border-color:#000!important;box-shadow:none!important}}</style>');
 
 /* 背书页：PDF 列表为空或读取失败时说清楚原因 */
 (function(){
@@ -162,7 +162,7 @@ const add=row.lastElementChild;add.textContent='＋';add.title='录入技巧';ad
 $('tipsCountInfo').previousElementSibling.textContent='';
 const list=$('tipsResults');list.className='kc-list';
 const find=id=>answeringTips.find(t=>String(t.id)===String(id));
-const starBtn=t=>t.starred?'★ 已收藏':'☆ 收藏';
+const starBtn=t=>t.starred?'★'.repeat(t.stars||1)+' 已收藏':'☆ 收藏';
 
 function pane(){
   const el=$('tipDetailPane'),items=currentRenderedTipsList;
@@ -197,7 +197,7 @@ window.renderTips=function(){
   pane();
 };
 function act(a,t){
-  if(a==='star'){!!t.starred?stars.delete(t.id):stars.add(t.id);try{localStorage.setItem(KEY,JSON.stringify([...stars]))}catch(e){}renderTips()}
+  if(a==='star'){openBigCardTip(t.id);toggleBigCardFavPanel()}
   else if(a==='edit'){editTipItem(t.id);$('tipEditorBox').scrollIntoView({block:'nearest'})}
   else if(a==='del')deleteTipItem(t.id);
 }
