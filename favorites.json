@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-20 12:52",
-  "syncCode": "61220 · 12:52",
+  "updatedAt": "2027-01-01 06:46",
+  "syncCode": "711 · 06:46",
   "items": {
     "pol-101": {
       "starred": true,
@@ -11,6 +11,12 @@
       "starred": true,
       "stars": 5,
       "updatedAt": "2026-12-12 19:36"
+    },
+    "2026122700001": {
+      "starred": true,
+      "stars": 3,
+      "category": "考前必背",
+      "updatedAt": "2027-01-01 06:46"
     }
   }
 }
