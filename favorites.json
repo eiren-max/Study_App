@@ -1,18 +1,12 @@
 {
-  "updatedAt": "2027-01-01 07:22",
-  "syncCode": "711 · 07:22",
+  "updatedAt": "2027-01-01 07:23",
+  "syncCode": "711 · 07:23",
   "items": {
     "1": {
       "starred": true,
       "stars": 3,
       "category": "考前必背",
-      "updatedAt": "2027-01-01 07:22"
-    },
-    "2026122700001": {
-      "starred": true,
-      "stars": 3,
-      "category": "考前必背",
-      "updatedAt": "2027-01-01 07:22"
+      "updatedAt": "2027-01-01 07:23"
     }
   }
 }
