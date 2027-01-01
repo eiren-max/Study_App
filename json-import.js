@@ -5,7 +5,7 @@ const B='w-full py-3 text-white font-medium rounded-xl text-sm ';
 document.getElementById('editModeBanner').insertAdjacentHTML('beforebegin',`<details id="jsonBox" class="p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl">
 <summary class="text-sm font-bold text-blue-800 dark:text-blue-200">📦 JSON 批量导入</summary>
 <div class="space-y-2" style="margin-top:10px">
-<p class="text-xs text-slate-500 dark:text-slate-400" style="line-height:1.7">规则：一对 {} 是一条。必填 subject（政治/历史/地理）、title、content；选填 book、topic、tags。多条用 [ ] 包起来。同学科同标题会覆盖。正文换行写成 \\n，正文里的引号用中文“”。</p>
+<p class="text-xs text-slate-500 dark:text-slate-400" style="line-height:1.7">也可直接贴“第一段：小标题”加换行正文的纯文字（学科、模块、总标题用下面表单里的）。JSON 规则：一对 {} 是一条。必填 subject（政治/历史/地理）、title、content；选填 book、topic、tags。多条用 [ ] 包起来。同学科同标题会覆盖。正文换行写成 \\n，正文里的引号用中文“”。</p>
 <button type="button" id="jsonTpl" class="text-xs underline text-blue-800 dark:text-blue-200">填入模板</button>
 <textarea id="jsonInput" rows="6" class="${F}" placeholder="粘贴一条、多条或数组形式的 JSON"></textarea>
 <label class="text-xs text-slate-700 dark:text-slate-300" style="display:block"><input type="checkbox" id="jsonSplit" checked> 按“一、二、”大标题自动拆成多张卡</label>
@@ -49,10 +49,24 @@ function split(o){
   });
 }
 
+/* 纯文字：按“第一段：小标题”分条；学科、模块取下面表单里选的，“考点标题”框当总标题 */
+function plain(text){
+  const parts=text.replace(/\$?\\text\{CO\}_2\$?/g,'CO₂').split(/^\s*第[一二三四五六七八九十\d]+段\s*[：:]/m).slice(1);
+  const total=$('newTitle').value.trim();
+  return parts.map(p=>{
+    const [head,...rest]=p.trim().split('\n');
+    const name=head.replace(/[（(][^（）()]*模板[）)]\s*$/,'').trim();
+    const content=rest.join('\n').trim();
+    if(!content)throw new Error(`“${name}”下面没有正文`);
+    return {subject:$('newDiscipline').value,topic:$('newSubject').value,title:total?`${total}：${name}`:name,content};
+  });
+}
+
 function convert(raw){
   const used=new Map();
-  const list=parse(raw);
-  return ($('jsonSplit').checked?list.flatMap(split):list).map((o,n)=>{
+  const isText=!raw.includes('{"')&&!/^\s*[\[{`]/.test(raw)&&/^\s*第.{1,3}段\s*[：:]/m.test(raw);
+  const list=isText?plain(raw):parse(raw);
+  return ($('jsonSplit').checked&&!isText?list.flatMap(split):list).map((o,n)=>{
     const t=k=>String(o[k]??'').trim();
     const discipline=t('subject'),title=t('title'),standardAnswer=t('content'),book=t('book'),topic=t('topic');
     if(!['政治','历史','地理'].includes(discipline)||!title||!standardAnswer)
