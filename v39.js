@@ -238,7 +238,7 @@ if(navigator.standalone){
 /* 收藏与历史：按时间合并（取消和清空也能同步），回到前台自动拉取 */
 let loaded;const ready=new Promise(r=>loaded=r);
 const load2=window.loadExternalKnowledgeJson;
-window.loadExternalKnowledgeJson=async function(){await load2();loaded()};
+window.loadExternalKnowledgeJson=async function(){try{await load2()}finally{loaded()}};
 const token=()=>(GH_SYNC_CFG.token||'').trim();
 let chain=Promise.resolve();
 const serial=job=>()=>{chain=chain.then(async()=>{
@@ -285,4 +285,45 @@ const pull=()=>{if(Date.now()-last<5000)return;last=Date.now();favSync();histSyn
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 addEventListener('pageshow',e=>{if(e.persisted)pull()});
 document.addEventListener('click',e=>{if(e.target.closest('[onclick*="avorites"],[onclick*="istory"]'))pull()},true);
+
+/* 手动点击「上传至云端」：永远可点击、不禁用、立即响应并反馈实时状态 */
+let manualSeq=0;
+window.triggerManualCloudSync=async function(ev){
+  if(ev&&ev.stopPropagation)ev.stopPropagation();
+  const seq=++manualSeq;
+  const btn=document.getElementById('manualCloudSyncBtn');
+  if(btn){btn.disabled=false;btn.textContent='⏳ 同步中...'}
+  const restore=()=>{if(btn&&seq===manualSeq){btn.disabled=false;btn.textContent='☁️ 上传至云端'}};
+  if(!token()){
+    setCloudStageUI('error','未填写 GitHub Token，请点右上角 ⚙️ 填写后再上传','');
+    restore();
+    return;
+  }
+  clearTimeout(timer);
+  setCloudStageUI('checking','正在连接云端校对题库、收藏与历史...','');
+  try{
+    const hasPending=Boolean(Object.keys(pending.kb).length||Object.keys(pending.tips).length);
+    let uploaded=false;
+    if(hasPending){
+      if(busy){
+        setCloudStageUI('syncing','上一轮上传进行中，已排队紧接着同步...','');
+        await new Promise(r=>setTimeout(r,800));
+      }
+      await push(0);
+      uploaded=true;
+    }
+    await Promise.allSettled([favSync(),histSync()]);
+    if(seq!==manualSeq)return;
+    const statusText=document.getElementById('cloudPopoverStatusLine')?.textContent||'';
+    if(!/失败|冲突|异常/.test(statusText)){
+      const code=stamp();
+      const hhmm=new Date().toTimeString().slice(0,5);
+      setCloudStageUI('done',uploaded?`已上传至云端（${hhmm}）`:`已是最新，已与云端完成校对（${hhmm}）`,code);
+    }
+  }catch(e){
+    if(seq===manualSeq)setCloudStageUI('error','手动同步失败：'+(e?.message||e),'');
+  }finally{
+    restore();
+  }
+};
 })();
