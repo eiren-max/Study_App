@@ -3,22 +3,6 @@
   "updatedAt": "2027-01-01",
   "kb": [
     {
-      "id": 1798791058475,
-      "discipline": "政治",
-      "subject": "必修一",
-      "module": "政治补充考点",
-      "title": "trst",
-      "keywords": [
-        "trst"
-      ],
-      "standardAnswer": "test",
-      "starred": false,
-      "stars": 0,
-      "category": "",
-      "_ts": 1798791062185,
-      "inHandout": false
-    },
-    {
       "id": 2026122700001,
       "discipline": "政治",
       "subject": "必修二",
@@ -13778,5 +13762,7 @@
     "1797738104965": 2026122700023,
     "1797737930563": 2026122700021
   },
-  "deleted": []
+  "deleted": [
+    "1798791058475"
+  ]
 }
