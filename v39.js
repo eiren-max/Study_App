@@ -129,67 +129,109 @@ window.refreshAppData=function(){
   if(window.renderTips)renderTips();
 };
 
-/* 主屏幕图标打开时 iOS 不支持 window.print()：生成 PDF，用系统分享菜单打印 */
+/* 主屏幕独立模式打印：优先调用原生 window.print()（iOS 27.3+ 已修复支持一键系统打印）；仅在系统静默拦截时自动降级为生成 PDF 并通过分享菜单打印 */
 if(navigator.standalone){
+  const nativePrint=window.print.bind(window);
   const lib=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/'+src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('组件下载失败，请检查网络'))};document.head.appendChild(s)});
-  window.print=async function(){
+  const runPdfFallback=()=>{
     const src=document.getElementById('printSheetContainer');
     const box=document.createElement('div'),stage=document.createElement('div');
-    box.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#000;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:24px;text-align:center';
-    box.innerHTML='<p>正在生成 PDF...</p><button style="padding:10px 24px;border:1px solid #000;border-radius:10px">关闭</button>';
-    const msg=box.firstChild,close=box.lastChild;let stop=false;
-    close.onclick=()=>{stop=true;box.remove();stage.remove()};
+    box.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;text-align:center';
+    box.innerHTML='<p style="font-size:15px;font-weight:600;margin:0">当前 iOS 主屏幕模式未响应系统打印，正在生成 PDF...</p><p style="font-size:12px;color:#64748b;margin:0;max-width:300px">提示：将 iPhone 更新至 iOS 27.3 及以上，或在 Safari 中打开即可一键调出系统打印。</p><button style="padding:10px 24px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#111;font-size:14px">关闭</button>';
+    const msg=box.children[0],tip=box.children[1],close=box.children[2];let stop=false,blobUrl='';
+    const abort=()=>{stop=true;if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=''}box.remove();stage.remove()};
+    close.onclick=abort;
     document.body.append(box);
-    try{
-      if(!window.html2canvas)await lib('html2canvas/1.4.1/html2canvas.min.js');
-      if(!window.jspdf)await lib('jspdf/2.5.1/jspdf.umd.min.js');
-      stage.id='pdfStage';
-      stage.innerHTML='<style>#pdfStage{position:fixed;left:-9999px;top:0;width:794px}#pdfStage .pg{width:794px;min-height:1123px;box-sizing:border-box;padding:45px;background:#fff;font-family:"Songti SC",STSong,serif;display:flow-root}#pdfStage .pg *{color:#000!important;background:transparent!important;border-color:#000!important}#pdfStage h2,#pdfStage h3{font-weight:700;margin:10px 0 4px}#pdfStage table{width:100%!important;min-width:0!important;border-collapse:collapse;table-layout:fixed;font-size:13px}#pdfStage td{border:1px solid #000;padding:4px 7px;white-space:pre-wrap}</style>';
-      document.body.append(stage);
-      const pages=[];let page;
-      const fresh=()=>{page=document.createElement('div');page.className='pg';stage.append(page);pages.push(page)};
-      const full=()=>page.offsetHeight>1125;
-      const put=el=>{page.append(el);if(full()&&page.children.length>1){el.remove();fresh();page.append(el)}};
-      fresh();
-      for(const node of src.children){
-        const table=node.matches('table')?node:node.querySelector('table');
-        if(!table){put(node.cloneNode(true));continue}
-        /* 按合并单元格分组换页，不把一组拆开 */
-        const groups=[];let left=0;
-        for(const row of table.rows){
-          if(left<1)groups.push([]);
-          groups[groups.length-1].push(row);
-          left=Math.max(left,...[...row.cells].map(c=>c.rowSpan))-1;
-        }
-        let t;
-        const start=()=>{t=table.cloneNode(false);const cg=table.querySelector('colgroup');if(cg)t.append(cg.cloneNode(true));t.append(document.createElement('tbody'));page.append(t)};
-        start();
-        for(const g of groups){
-          const rows=g.map(r=>r.cloneNode(true));t.tBodies[0].append(...rows);
-          if(full()&&(t.rows.length>rows.length||page.children.length>1)){
-            rows.forEach(r=>r.remove());if(!t.rows.length)t.remove();
-            fresh();start();t.tBodies[0].append(...rows);
+    (async()=>{
+      try{
+        if(!window.html2canvas)await lib('html2canvas/1.4.1/html2canvas.min.js');
+        if(!window.jspdf)await lib('jspdf/2.5.1/jspdf.umd.min.js');
+        if(stop)return;
+        stage.id='pdfStage';
+        stage.innerHTML='<style>#pdfStage{position:fixed;left:-9999px;top:0;width:794px}#pdfStage .pg{width:794px;min-height:1123px;box-sizing:border-box;padding:45px;background:#fff;font-family:"Songti SC",STSong,serif;display:flow-root}#pdfStage .pg *{color:#000!important;background:transparent!important;border-color:#000!important}#pdfStage h2,#pdfStage h3{font-weight:700;margin:10px 0 4px}#pdfStage table{width:100%!important;min-width:0!important;border-collapse:collapse;table-layout:fixed;font-size:13px}#pdfStage td{border:1px solid #000;padding:4px 7px;white-space:pre-wrap}</style>';
+        document.body.append(stage);
+        const pages=[];let page;
+        const fresh=()=>{page=document.createElement('div');page.className='pg';stage.append(page);pages.push(page)};
+        const full=()=>page.offsetHeight>1125;
+        const put=el=>{page.append(el);if(full()&&page.children.length>1){el.remove();fresh();page.append(el)}};
+        fresh();
+        for(const node of src.children){
+          const table=node.matches('table')?node:node.querySelector('table');
+          if(!table){put(node.cloneNode(true));continue}
+          /* 按合并单元格分组换页，不把一组拆开 */
+          const groups=[];let left=0;
+          for(const row of table.rows){
+            if(left<1)groups.push([]);
+            groups[groups.length-1].push(row);
+            left=Math.max(left,...[...row.cells].map(c=>c.rowSpan))-1;
+          }
+          let t;
+          const start=()=>{t=table.cloneNode(false);const cg=table.querySelector('colgroup');if(cg)t.append(cg.cloneNode(true));t.append(document.createElement('tbody'));page.append(t)};
+          start();
+          for(const g of groups){
+            const rows=g.map(r=>r.cloneNode(true));t.tBodies[0].append(...rows);
+            if(full()&&(t.rows.length>rows.length||page.children.length>1)){
+              rows.forEach(r=>r.remove());if(!t.rows.length)t.remove();
+              fresh();start();t.tBodies[0].append(...rows);
+            }
           }
         }
-      }
-      const pdf=new jspdf.jsPDF({unit:'px',format:[794,1123],compress:true});
-      for(let i=0;i<pages.length;i++){
+        const pdf=new jspdf.jsPDF({unit:'px',format:[794,1123],compress:true});
+        for(let i=0;i<pages.length;i++){
+          if(stop)return;
+          msg.textContent=`正在生成 PDF：${i+1} / ${pages.length} 页`;
+          const c=await html2canvas(pages[i],{scale:1.5,backgroundColor:'#fff'});
+          const k=Math.min(1,1123/(c.height/1.5));
+          if(i)pdf.addPage();
+          pdf.addImage(c.toDataURL('image/jpeg',.8),'JPEG',0,0,794*k,c.height/1.5*k);
+          pdf.text(String(i+1),397,1105,{align:'center'});
+          c.width=c.height=0;
+        }
+        stage.remove();
         if(stop)return;
-        msg.textContent=`正在生成 PDF：${i+1} / ${pages.length} 页`;
-        const c=await html2canvas(pages[i],{scale:1.5,backgroundColor:'#fff'});
-        const k=Math.min(1,1123/(c.height/1.5));
-        if(i)pdf.addPage();
-        pdf.addImage(c.toDataURL('image/jpeg',.8),'JPEG',0,0,794*k,c.height/1.5*k);
-        pdf.text(String(i+1),397,1105,{align:'center'});
-        c.width=c.height=0;
-      }
-      stage.remove();
-      const file=new File([pdf.output('blob')],'背诵单.pdf',{type:'application/pdf'});
-      msg.textContent=`PDF 已生成，共 ${pages.length} 页。点下面按钮，在菜单里选“打印”。`;
-      const go=document.createElement('button');go.textContent='分享 / 打印';go.style.cssText='padding:14px 32px;background:#1f5c4a;color:#fff;border-radius:12px;font-weight:700';
-      go.onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')msg.textContent='分享失败：'+e.message});
-      msg.after(go);
-    }catch(e){stage.remove();msg.textContent='生成失败：'+e.message}
+        const blob=pdf.output('blob');
+        const file=new File([blob],'背诵单.pdf',{type:'application/pdf'});
+        msg.textContent=`PDF 已生成（共 ${pages.length} 页），点下方按钮后在菜单中选“打印”。`;
+        const go=document.createElement('button');
+        go.textContent='分享 / 打印';
+        go.style.cssText='padding:14px 32px;background:#1f5c4a;color:#fff;border:none;border-radius:12px;font-weight:700;font-size:15px';
+        go.onclick=()=>{
+          if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+            navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')msg.textContent='分享失败：'+e.message});
+          }else{
+            blobUrl=URL.createObjectURL(blob);
+            window.open(blobUrl,'_blank');
+          }
+        };
+        tip.before(go);
+      }catch(e){stage.remove();if(!stop)msg.textContent='生成失败：'+e.message}
+    })();
+    return abort;
+  };
+  window.print=function(){
+    let triggered=false,abortFallback=null;
+    const mql=window.matchMedia&&window.matchMedia('print');
+    const onMql=e=>{if(e.matches)mark()};
+    const cleanup=()=>{
+      window.removeEventListener('beforeprint',mark);
+      window.removeEventListener('afterprint',mark);
+      if(mql){if(mql.removeEventListener)mql.removeEventListener('change',onMql);else if(mql.removeListener)mql.removeListener(onMql)}
+    };
+    const mark=()=>{
+      triggered=true;
+      clearTimeout(fallbackTimer);
+      cleanup();
+      if(abortFallback){abortFallback();abortFallback=null}
+    };
+    window.addEventListener('beforeprint',mark,{once:true});
+    window.addEventListener('afterprint',mark,{once:true});
+    if(mql){if(mql.addEventListener)mql.addEventListener('change',onMql);else if(mql.addListener)mql.addListener(onMql)}
+    try{nativePrint()}catch(e){}
+    const fallbackTimer=setTimeout(()=>{
+      if(triggered)return;
+      abortFallback=runPdfFallback();
+      setTimeout(cleanup,3000);
+    },700);
   };
 }
 

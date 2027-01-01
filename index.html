@@ -26,7 +26,7 @@
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background: radial-gradient(circle at 50% 42%, #141417 0%, #070709 68%, #000000 100%);
+            background: radial-gradient(circle at 50% 44%, #0c0c0f 0%, #020203 62%, #000000 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -170,42 +170,55 @@
             }
         }
 
-        /* ==================== 启动页底部 Powered by Gemini 光束标语 ==================== */
-        .lexicon-splash-gemini {
+        /* ==================== 启动页底部 Powered by Claude 标识 ==================== */
+        .lexicon-splash-brand {
             position: fixed;
             left: 0;
             right: 0;
-            bottom: max(26px, calc(env(safe-area-inset-bottom, 16px) + 14px));
+            bottom: max(24px, calc(env(safe-area-inset-bottom, 16px) + 12px));
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
-            padding: 0 24px;
+            gap: 14px;
+            padding: 0 28px;
             pointer-events: none;
             animation: logoFloatIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .lexicon-splash-line {
             flex: 1;
-            max-width: 96px;
+            max-width: 88px;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.38), transparent);
         }
-        .lexicon-splash-gemini-text {
+        .lexicon-splash-line-left {
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.22) 100%);
+        }
+        .lexicon-splash-line-right {
+            background: linear-gradient(270deg, transparent 0%, rgba(255, 255, 255, 0.22) 100%);
+        }
+        .lexicon-splash-brand-text {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            font-size: 12.5px;
-            letter-spacing: 0.04em;
-            color: #9ca3af;
-            font-weight: 500;
+            gap: 7px;
+            font-size: 13px;
+            letter-spacing: 0.02em;
+            color: #a1a1aa;
+            font-weight: 400;
             white-space: nowrap;
+            line-height: 1;
         }
-        .lexicon-gemini-grad {
-            font-weight: 700;
-            background: linear-gradient(90deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.35));
+        .lexicon-claude-mark {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            display: block;
+        }
+        .lexicon-claude-wordmark {
+            font-family: Georgia, "Times New Roman", "Songti SC", serif;
+            font-size: 17px;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            color: #f3f1ec;
+            margin-left: 2px;
         }
 
         /* ==================== 主界面 10s 自动消失通知条 ==================== */
@@ -269,13 +282,15 @@
             </svg>
         </div>
         <div class="win-loading-label">正在载入全量题库...</div>
-        <div class="lexicon-splash-gemini">
-            <span class="lexicon-splash-line"></span>
-            <span class="lexicon-splash-gemini-text">
-                <img src="./claude.png" alt="" width="14" height="14" onerror="this.remove()">
-                <span>Powered by <span class="lexicon-gemini-grad">Claude</span></span>
+        <div class="lexicon-splash-brand">
+            <span class="lexicon-splash-line lexicon-splash-line-left"></span>
+            <span class="lexicon-splash-brand-text">
+                <svg class="lexicon-claude-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path fill="#D97757" d="M12.02 2.2c.46 0 .82.34.86.8l.42 5.43 3.44-4.23a.85.85 0 0 1 1.2-.12.85.85 0 0 1 .13 1.2l-3.48 4.21 5.14-1.76a.85.85 0 0 1 1.08.53.85.85 0 0 1-.52 1.09l-5.16 1.73 4.86 2.47a.85.85 0 0 1 .37 1.14.85.85 0 0 1-1.15.37l-4.85-2.5 2.75 4.7a.85.85 0 0 1-.3 1.16.85.85 0 0 1-1.16-.3l-2.74-4.72-.4 5.44a.85.85 0 0 1-.86.8.85.85 0 0 1-.85-.8l-.42-5.43-3.44 4.23a.85.85 0 0 1-1.2.12.85.85 0 0 1-.13-1.2l3.48-4.21-5.14 1.76a.85.85 0 0 1-1.08-.53.85.85 0 0 1 .52-1.09l5.16-1.73-4.86-2.47a.85.85 0 0 1-.37-1.14.85.85 0 0 1 1.15-.37l4.85 2.5-2.75-4.7a.85.85 0 0 1 .3-1.16.85.85 0 0 1 1.16.3l2.74 4.72.4-5.44c.04-.46.4-.8.86-.8Z"/>
+                </svg>
+                <span>Powered by<span class="lexicon-claude-wordmark">Claude</span></span>
             </span>
-            <span class="lexicon-splash-line"></span>
+            <span class="lexicon-splash-line lexicon-splash-line-right"></span>
         </div>
     </div>
 
@@ -952,7 +967,7 @@
                         <span class="text-[10px] text-slate-400">2026-12-12</span>
                     </div>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                        ① 启动页底部新增带渐变光束与发光字效的 <code>Powered by Gemini</code> 标识；<br>
+                        ① 启动页底部新增 <code>Powered by Claude</code> 标识；<br>
                         ② 顶部云端气泡显示“正在校对 → 正在同步 → 已完成”横向进度条与 <code>YYMDD · HH:MM</code> 同步代码，主界面配备 10 秒自动消失通知横幅；<br>
                         ③ 新增「📖 全屏背书」模式，自动读取仓库中的 PDF 资料并按文件名“政治 / 历史 / 地理”分类。
                     </p>
@@ -4498,7 +4513,7 @@ let fullAnsweringTipsBase = [];
         </div>
     </div>
 
-<script src="./v39.js?v=3.9.3"></script>
+<script src="./v39.js?v=3.9.4"></script>
 <script>document.body.appendChild(Object.assign(document.createElement('script'),{src:'./handout.js?t='+Date.now()}))</script>
 <script>document.body.appendChild(Object.assign(document.createElement('script'),{src:'./home.js?t='+Date.now()}))</script>
 </body>
