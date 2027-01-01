@@ -1,8 +1,17 @@
 {
-  "updatedAt": "2027-01-01 08:49",
-  "syncCode": "711 · 08:49",
+  "updatedAt": "2027-01-01 16:11",
+  "syncCode": "711 · 16:11",
   "clearedAt": 0,
   "records": [
+    {
+      "id": "1798791058481_2dpn",
+      "kind": "edit",
+      "itemId": "1798791058475",
+      "subject": "政治",
+      "title": "trst",
+      "detail": "新增考点",
+      "time": "2027-01-01 16:10"
+    },
     {
       "id": "1798764552170_fuoj",
       "kind": "view",
