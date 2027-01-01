@@ -192,4 +192,55 @@ if(navigator.standalone){
     }catch(e){stage.remove();msg.textContent='生成失败：'+e.message}
   };
 }
+
+/* 收藏与历史：按时间合并（取消和清空也能同步），回到前台自动拉取 */
+let loaded;const ready=new Promise(r=>loaded=r);
+const load2=window.loadExternalKnowledgeJson;
+window.loadExternalKnowledgeJson=async function(){await load2();loaded()};
+const token=()=>(GH_SYNC_CFG.token||'').trim();
+let chain=Promise.resolve();
+const serial=job=>()=>{chain=chain.then(async()=>{
+  await ready;if(!token())return;
+  for(let i=0;i<3;i++){try{return await job()}catch(e){if(!/409/.test(e.message)){setCloudStageUI('error','收藏/历史同步失败：'+e.message,'');return}await new Promise(r=>setTimeout(r,1500*(i+1)))}}
+  setCloudStageUI('error','收藏/历史同步冲突，请稍后再点一次上传','');
+});return chain};
+const stamp=()=>formatSyncCodeYYMMDDHHMM(new Date());
+
+const favSync=serial(async()=>{
+  const remote=await ghReadJsonFile('favorites.json'),items={...(remote.data?.items||{})};
+  const base=J('v39_fav',{}),all=knowledgeBase.concat(answeringTips),key=i=>answeringTips.includes(i)?'favCategory':'category';
+  let dirty=false,local=false;
+  all.forEach(i=>{
+    const id=String(i.id),b=base[id],now={starred:!!i.starred,stars:i.starred?Number(i.stars||1):0,category:i.starred?i[key(i)]||'':''};
+    const changed=b?(b.starred!==now.starred||b.stars!==now.stars||b.category!==now.category):now.starred;
+    const t=changed?(b?Date.now():i.starredAt||1):(b?.t||0);
+    let r=items[id];
+    if(changed&&(!r||t>(r.t||0))){items[id]=r={...now,t};dirty=true}
+    if(r&&(!!r.starred!==now.starred||(r.starred&&(r.stars!==now.stars||(r.category||'')!==now.category)))){
+      i.starred=!!r.starred;i.stars=r.stars||0;i[key(i)]=r.category||'';if(r.starred&&!i.starredAt)i.starredAt=r.t||Date.now();local=true;
+    }
+    if(r)base[id]={starred:!!r.starred,stars:r.starred?r.stars||1:0,category:r.starred?r.category||'':'',t:r.t||0};
+  });
+  if(dirty){const code=stamp();await ghWriteJsonFile('favorites.json',{updatedAt:nowDateTimeLabel(),syncCode:code,items},`Sync favorites.json [${code}]`,remote.sha)}
+  put('v39_fav',base);
+  if(local){saveToStorage();refreshAppData();if(currentTab==='favorites')renderFavorites()}
+});
+window.syncFavoritesWithGithub=favSync;
+
+let clearing=0;
+const histSync=serial(async()=>{
+  const remote=await ghReadJsonFile('history.json'),list=remote.data?.records||[];
+  const cut=Math.max(clearing,remote.data?.clearedAt||0,J('v39_cleared',0));
+  studyHistory=mergeHistoryRecords(studyHistory,list).filter(h=>!(parseInt(h.id)<=cut));
+  saveHistoryLocal();if(currentTab==='history')renderHistory();
+  const sig=a=>a.map(h=>h.id+h.time).join();
+  if(sig(studyHistory)!==sig(list)||cut!==(remote.data?.clearedAt||0)){const code=stamp();await ghWriteJsonFile('history.json',{updatedAt:nowDateTimeLabel(),syncCode:code,clearedAt:cut,records:studyHistory},`Sync history.json [${code}]`,remote.sha)}
+});
+window.syncHistoryWithGithub=merge=>{if(merge===false){clearing=Date.now();put('v39_cleared',clearing)}return histSync()};
+
+let last=0;
+const pull=()=>{if(Date.now()-last<5000)return;last=Date.now();favSync();histSync();later()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+addEventListener('pageshow',e=>{if(e.persisted)pull()});
+document.addEventListener('click',e=>{if(e.target.closest('[onclick*="avorites"],[onclick*="istory"]'))pull()},true);
 })();
