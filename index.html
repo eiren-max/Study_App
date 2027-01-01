@@ -170,6 +170,26 @@
             }
         }
 
+        /* ==================== 全站居中弹窗 iPhone 安全区避让 ==================== */
+        #settingsModal,
+        #changelogModal,
+        #printModal,
+        #actionModal,
+        #subjectManagerModal,
+        #bigCardModal {
+            padding-top: calc(env(safe-area-inset-top, 0px) + 20px) !important;
+            padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px) !important;
+        }
+        #settingsModal > div,
+        #changelogModal > div,
+        #printModal > div,
+        #actionModal > div,
+        #subjectManagerModal > div,
+        #bigCardModal > div {
+            max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 38px) !important;
+            max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 38px) !important;
+        }
+
         /* ==================== 启动页底部 Powered by Claude 标识 ==================== */
         .lexicon-splash-brand {
             position: fixed;
@@ -823,7 +843,7 @@
     </div>
 
     <!-- ==================== 设置大卡片弹窗 ==================== -->
-    <div id="settingsModal" onclick="closeSettingsModal()" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-3 md:p-6 z-40">
+    <div id="settingsModal" onclick="closeSettingsModal()" class="fixed inset-0 bg-slate-900/65 hidden items-center justify-center p-3 md:p-6 z-50">
         <div onclick="event.stopPropagation()" class="w-full max-w-lg max-h-[88vh] bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden animate-pop">
             <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2">
@@ -885,9 +905,9 @@
 
                 <div class="p-4 bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/60 rounded-2xl space-y-2.5">
                     <div class="text-sm font-bold text-purple-950 dark:text-purple-200">📋 版本更新日志</div>
-                    <p class="text-xs text-purple-800/80 dark:text-purple-300/80 leading-relaxed">查看助手从 v1.0 到最新 v3.9 的完整迭代历程与功能升级明细。</p>
+                    <p class="text-xs text-purple-800/80 dark:text-purple-300/80 leading-relaxed">查看助手从 v1.0 到最新 v3.9.8 的完整迭代历程与功能升级明细。</p>
                     <button onclick="openChangelogModal()" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-xs transition-colors shadow-sm">
-                        📖 查看完整版本更新日志 (v1.0 → v3.9)
+                        📖 查看完整版本更新日志 (v1.0 → v3.9.8)
                     </button>
                 </div>
 
@@ -915,7 +935,7 @@
         <div onclick="event.stopPropagation()" class="w-full max-w-lg max-h-[88vh] bg-white dark:bg-slate-800 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden animate-pop">
             <div class="px-5 pt-5 pb-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold px-2.5 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full">📋 助手完整版本更新日志 (v1.0 → v3.9)</span>
+                    <span class="text-xs font-semibold px-2.5 py-1 bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 rounded-full">📋 助手完整版本更新日志 (v1.0 → v3.9.8)</span>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-500 dark:text-slate-300 flex items-center justify-center text-sm font-bold transition-colors">
                     ✕
@@ -923,18 +943,40 @@
             </div>
             <div class="p-5 md:p-6 overflow-y-auto flex-1 space-y-3.5 text-xs md:text-sm text-slate-700 dark:text-slate-200">
                 <div class="p-3.5 bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/60 rounded-2xl space-y-1">
-                    <p class="font-bold text-sky-950 dark:text-sky-200">当前版本：v3.9（黑曜石毛玻璃主题 + 横屏双栏沉浸阅读 + 移动端安全区适配）</p>
-                    <p class="text-[11px] text-sky-800/80 dark:text-sky-300/80">更新日期：2026年12月20日</p>
+                    <p class="font-bold text-sky-950 dark:text-sky-200">当前版本：v3.9.8（学科卡片背书 + 原生打印优先 + Claude 启动页 + iOS 安全区优化）</p>
+                    <p class="text-[11px] text-sky-800/80 dark:text-sky-300/80">更新日期：2027年1月1日</p>
                 </div>
 
-                <div class="space-y-1.5">
-                        <h3 class="font-bold text-slate-900 dark:text-white">✨ v3.9（当前最新）· 2027-01-01</h3>
-                        <p>背书页改为可展开的学科卡片；历史清单按单元拆分；改动自动上传云端、删除需确认；新增考点可加入背书卡片；打印改讲义表格；移除固化 HTML；技巧收藏与历史同步。</p>
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border-2 border-sky-500/80 dark:border-sky-500 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">✨ v3.9.8（当前最新）</h3>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 font-semibold">2027-01-01</span>
                     </div>
-                    <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border-2 border-sky-500/80 dark:border-sky-500 rounded-2xl space-y-1.5">
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ① <b>弹窗安全区与更新日志排版修复</b>：全站居中弹窗顶部避开 iPhone 状态栏/灵动岛，底部避开横条；修复更新日志卡片样式与版本日期；<br>
+                        ② <b>顶栏与云端气泡层级修复</b>：修复云端下拉气泡被搜索框遮挡及顶栏按钮浮在弹窗上方的问题；<br>
+                        ③ <b>「上传至云端」常驻可点</b>：取消禁用态，点击立即反馈校对/同步进度；<br>
+                        ④ <b>iOS 主屏幕原生打印优先</b>：优先调用系统打印，旧版 iOS 自动降级为 PDF 分享打印；<br>
+                        ⑤ <b>启动页视觉统一</b>：清理残留旧标识，底部改为官方橙色星芒与衬线字标 <code>Powered by Claude</code>。
+                    </p>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-900 dark:text-white">✨ v3.9</h3>
+                        <span class="text-[10px] text-slate-400">2027-01-01</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        ① <b>背书页卡片化</b>：政治 / 历史 / 地理 / PDF 背书改为四张可展开的学科卡片，历史清单按单元拆分；<br>
+                        ② <b>云同步与安全确认</b>：改动自动增量上传云端（冲突自动重试），删减考点、技巧、收藏或历史前需二次确认；<br>
+                        ③ <b>打印与技巧增强</b>：打印改为讲义式表格并支持讲义页直接打印；技巧支持 1–3 星收藏与历史同步；移除固化 HTML。
+                    </p>
+                </div>
+
+                <div class="p-3.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-2xl space-y-1.5">
                     <div class="flex items-center justify-between">
                         <h3 class="font-bold text-slate-900 dark:text-white">✨ v3.7</h3>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 font-semibold">2026-12-20</span>
+                        <span class="text-[10px] text-slate-400">2026-12-20</span>
                     </div>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                         ① <b>黑曜石毛玻璃全新视觉</b>：重绘浅/深色卡片质感、圆形玻璃顶栏图标、发光学科胶囊与左缘学科色条；<br>
