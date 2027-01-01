@@ -186,7 +186,8 @@ window.renderTips=function(){
   const cats=[...new Set(inDisc.map(t=>t.category).filter(Boolean))];
   if(cat!=='all'&&cat!=='fav'&&!cats.includes(cat))cat='all';
   $('tipCatBar').innerHTML=[['all','全部技巧'],['fav','已收藏'],...cats.map(c=>[c,c])].map(([v,l])=>`<button data-c="${E(v).replace(/"/g,'&quot;')}" data-on="${v===cat?1:0}">${E(l)}</button>`).join('');
-  const items=inDisc.filter(t=>(cat==='all'||(cat==='fav'?!!t.starred:t.category===cat))&&(!q||[q,...tok].some(k=>`${t.title} ${t.category} ${(t.keywords||[]).join(' ')} ${t.content}`.toLowerCase().includes(k))));
+  const pool=inDisc.filter(t=>cat==='all'||(cat==='fav'?!!t.starred:t.category===cat));
+  const items=q?lexRank(q,pool,t=>[t.title,(t.keywords||[]).join(' '),t.category,t.content]):pool;
   currentRenderedTipsList=items;
   $('tipsCountInfo').textContent=`共 ${items.length} 条`;
   const hl=s=>tok.length?highlightMatches(s,tok):E(s);

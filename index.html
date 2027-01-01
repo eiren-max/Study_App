@@ -280,6 +280,7 @@
         }
 
     </style>
+<script src="./search.js?v=1"></script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col items-center py-3 px-2.5 md:py-6 md:px-4 transition-colors duration-200">
 
@@ -2586,43 +2587,7 @@ let fullAnsweringTipsBase = [];
                     tokenBanner.classList.add('hidden');
                 }
 
-                const scored = [];
-                baseFiltered.forEach(item => {
-                    const titleLower = (item.title || '').toLowerCase();
-                    const moduleLower = (item.module || '').toLowerCase();
-                    const kwLower = (item.keywords || []).join(' ').toLowerCase();
-                    const ansLower = (item.standardAnswer || '').toLowerCase();
-
-                    let score = 0;
-                    let matchedTokenCount = 0;
-
-                    if (titleLower.includes(rawQuery)) score += 100;
-                    else if (kwLower.includes(rawQuery)) score += 80;
-                    else if (ansLower.includes(rawQuery)) score += 60;
-
-                    const subTokens = distinctSubTokens.length > 0 ? distinctSubTokens : tokens;
-                    subTokens.forEach(tok => {
-                        let hitThisToken = false;
-                        if (titleLower.includes(tok)) { score += 35; hitThisToken = true; }
-                        if (kwLower.includes(tok)) { score += 25; hitThisToken = true; }
-                        if (moduleLower.includes(tok)) { score += 15; hitThisToken = true; }
-                        if (ansLower.includes(tok)) { score += 15; hitThisToken = true; }
-                        if (hitThisToken) matchedTokenCount += 1;
-                    });
-
-                    if (subTokens.length >= 2 && matchedTokenCount === subTokens.length) {
-                        score += 120;
-                    } else if (matchedTokenCount >= 2) {
-                        score += matchedTokenCount * 30;
-                    }
-
-                    if (score > 0) {
-                        scored.push({ item, score });
-                    }
-                });
-
-                scored.sort((a, b) => b.score - a.score);
-                filtered = scored.map(s => s.item);
+                filtered = lexRank(exactQuery, baseFiltered, i => [i.title, (i.keywords || []).join(' '), i.module, i.standardAnswer]);
             } else {
                 if (tokenBanner) tokenBanner.classList.add('hidden');
             }
@@ -4564,6 +4529,7 @@ let fullAnsweringTipsBase = [];
     </div>
 
 <script src="./v39.js?v=3.9.5"></script>
+<script src="./json-import.js?v=2"></script>
 <script>document.body.appendChild(Object.assign(document.createElement('script'),{src:'./handout.js?t='+Date.now()}))</script>
 <script>document.body.appendChild(Object.assign(document.createElement('script'),{src:'./home.js?t='+Date.now()}))</script>
 </body>
