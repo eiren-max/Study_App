@@ -349,7 +349,7 @@
         <!-- 响应式顶栏：竖屏分层排布，横屏三段一体 -->
         <div class="app-header-bar">
             <!-- 顶部快捷栏：收藏 + 历史记录；云端、打印、设置 -->
-            <div class="app-top-actions relative flex items-center justify-between gap-2 mb-3" style="z-index: 90;">
+            <div class="app-top-actions relative flex items-center justify-between gap-2 mb-3" style="z-index: 35;">
                 <div class="app-action-group flex items-center gap-2">
                     <button id="top-fav-btn" onclick="switchTab('favorites')" aria-label="收藏" title="收藏" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-600 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800 text-base transition-all relative">
                         <span>⭐</span>
@@ -374,7 +374,7 @@
                 </div>
 
                 <!-- 点开「☁️」后的云端同步状态下拉气泡 -->
-                <div id="cloudPopoverCard" onclick="event.stopPropagation()" class="hidden absolute right-0 top-12 w-72 sm:w-80 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-4 z-50 space-y-3 animate-pop" style="z-index: 90;">
+                <div id="cloudPopoverCard" onclick="event.stopPropagation()" class="hidden absolute right-0 top-12 w-72 sm:w-80 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-4 z-40 space-y-3 animate-pop" style="z-index: 40;">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-800 dark:text-slate-100">GitHub JSON 云端同步</span>
                         <button onclick="toggleCloudPopover(false)" class="text-xs text-slate-400 hover:text-slate-600">✕</button>
